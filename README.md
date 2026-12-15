@@ -6,6 +6,10 @@
 
 页面为纯静态实现，所有插图均为内联 SVG / CSS 绘制，**不依赖任何外部图片、字体或第三方库**，断网、离线也能正常使用。
 
+> **在线访问（GitHub Pages）**：<https://guaguawa0.github.io/water-monitor-lab/>  
+> **GitHub 仓库**：<https://github.com/guaguawa0/water-monitor-lab>  
+> 可直接在电脑或安卓手机上通过公网访问。
+
 ![桌面端完成效果](screenshots/desktop-alarm.png)
 
 ## 水位监控器外观与仪表屏状态
