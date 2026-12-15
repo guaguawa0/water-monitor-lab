@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3efe4">
-  <meta name="description" content="小学科学水位警报器模拟拼装实验室：参照蓝底板、黄立柱、透明水杯、泡沫浮球与杠杆的实验材料，水位过低（20%）或过高（78%）时都会发出告警。">
+  <meta name="description" content="小学科学水位警报器模拟拼装实验室：参照蓝底板、黄立柱、透明水杯、泡沫浮球与杠杆的实验材料，水位过低或过高时都会发出告警。">
   <title>水位警报器 · 电路拼装实验室</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
@@ -26,6 +26,7 @@
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.8 2.2 17.8a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5"/><circle cx="12" cy="17.3" r=".8" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.8 14.6a5.5 5.5 0 1 1 6.4 0c-.7.6-1 1.2-1 2.4h-4.4c0-1.2-.3-1.8-1-2.4Z"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2 14 9l5.8 2L14 13l-2 5.8L10 13l-5.8-2L10 9l2-5.8Z"/><path d="m18.6 16 .7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7.7-2.1Z"/></symbol>
+    <symbol id="i-tune" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h7M15 17h5"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="17" r="2"/></symbol>
   </svg>
 
   <div id="appShell">
@@ -84,8 +85,8 @@
             </div>
             <p>拼装一个水位警报器：水位<strong>过低或过高</strong>时，蜂鸣器都能发出提醒。</p>
             <div class="mission-meta">
-              <span><i class="meta-dot meta-dot--drop"></i>高水位 <b>78%</b></span>
-              <span><i class="meta-dot meta-dot--low"></i>低水位 <b>20%</b></span>
+              <span><i class="meta-dot meta-dot--drop"></i>高水位 <b data-threshold-value="high">78%</b></span>
+              <span><i class="meta-dot meta-dot--low"></i>低水位 <b data-threshold-value="low">20%</b></span>
             </div>
           </div>
 
@@ -166,13 +167,17 @@
                   <label class="water-label" for="waterSlider">水位调节</label>
                   <output class="water-value" for="waterSlider"><strong id="waterValue">0</strong><span>%</span></output>
                   <span class="water-targets">
-                    <span class="water-target water-target--low"><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>低 20%</span>
-                    <span class="water-target water-target--high"><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>高 78%</span>
+                    <span class="water-target water-target--low"><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>低 <b data-threshold-value="low">20%</b></span>
+                    <span class="water-target water-target--high"><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>高 <b data-threshold-value="high">78%</b></span>
+                    <button class="threshold-edit" id="thresholdBtn" type="button" title="设置告警阈值" aria-label="设置告警阈值">
+                      <svg class="icon" aria-hidden="true"><use href="#i-tune"/></svg>
+                      <span class="threshold-edit-label">阈值</span>
+                    </button>
                   </span>
                 </div>
                 <div class="slider-wrap">
-                  <div class="slider-mark slider-mark--low" style="left: 20%" aria-hidden="true"></div>
-                  <div class="slider-mark" style="left: 78%" aria-hidden="true"></div>
+                  <div class="slider-mark slider-mark--low" data-slider-mark="low" style="left: 20%" aria-hidden="true"></div>
+                  <div class="slider-mark" data-slider-mark="high" style="left: 78%" aria-hidden="true"></div>
                   <input class="range" id="waterSlider" type="range" min="0" max="100" step="1" value="0" aria-label="水位调节" aria-valuetext="水位 0%">
                 </div>
               </div>

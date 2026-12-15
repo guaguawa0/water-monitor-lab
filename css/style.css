@@ -4265,3 +4265,248 @@ body.is-dragging * {
     box-shadow: 0 0 0 4px rgba(223, 161, 27, 0.52), 0 0 28px rgba(238, 177, 55, 0.34), 0 14px 22px -12px rgba(8, 59, 88, 0.38);
   }
 }
+
+/* 告警阈值设置 */
+.threshold-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex: none;
+  height: 26px;
+  padding: 0 7px;
+  border: 1px solid rgba(22, 49, 63, 0.14);
+  border-radius: 999px;
+  background: #fffdf7;
+  color: #526970;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(22, 49, 63, 0.06);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, opacity 0.18s ease;
+}
+
+.threshold-edit .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+
+.threshold-edit:hover:not(:disabled) {
+  border-color: rgba(15, 127, 136, 0.35);
+  background: #f4fbfa;
+  color: var(--teal-deep);
+}
+
+.threshold-edit:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.threshold-edit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.threshold-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 14px 0 2px;
+  text-align: left;
+}
+
+.threshold-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid #e9e2d4;
+  border-radius: 16px;
+  background: #fffdf8;
+}
+
+.threshold-field--low {
+  border-left: 4px solid #e0a52a;
+}
+
+.threshold-field--high {
+  border-left: 4px solid #e88460;
+}
+
+.threshold-field-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.threshold-field-copy strong {
+  font-weight: 800;
+}
+
+.threshold-field-copy small {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.threshold-input-group {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+}
+
+.threshold-step {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.threshold-step:hover {
+  border-color: #a9d6d3;
+  background: #f4fbfa;
+  color: var(--teal-deep);
+}
+
+.threshold-step:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.threshold-input {
+  width: 54px;
+  height: 32px;
+  padding: 0 4px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.threshold-input::-webkit-outer-spin-button,
+.threshold-input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.threshold-input:focus {
+  outline: 2px solid rgba(15, 127, 136, 0.4);
+  outline-offset: 1px;
+  border-color: var(--teal);
+}
+
+.threshold-unit {
+  margin-right: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.threshold-preview {
+  margin: 2px 0 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: #f1f8f5;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.threshold-preview strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.threshold-preview[hidden],
+.threshold-error[hidden] {
+  display: none;
+}
+
+.threshold-error {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid #f2c7b8;
+  border-radius: 12px;
+  background: #fff1ea;
+  color: #a63a1e;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.threshold-default {
+  align-self: flex-start;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--teal-deep);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.threshold-default:hover {
+  color: #07565f;
+}
+
+.threshold-default:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (max-width: 360px) {
+  .threshold-edit {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+  }
+
+  .threshold-edit-label {
+    display: none;
+  }
+
+  .threshold-field-copy small {
+    display: none;
+  }
+}
+
+@media (max-width: 340px) {
+  .water-target .icon {
+    display: none;
+  }
+}

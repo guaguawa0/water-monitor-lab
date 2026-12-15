@@ -5,8 +5,9 @@
      一、配置与静态插图
      ======================================================================== */
 
-  const THRESHOLD = 78;
-  const LOW_THRESHOLD = 20;
+  const DEFAULT_HIGH_THRESHOLD = 78;
+  const DEFAULT_LOW_THRESHOLD = 20;
+  const THRESHOLD_STORAGE_KEY = 'water-alarm-thresholds-v1';
   const SIM_DURATION = 4800;
   const SLOT_KEYS = ['battery', 'switch', 'buzzer', 'tank'];
   const PART_ORDER = ['battery', 'switch', 'buzzer', 'tank', 'bulb', 'rubber'];
@@ -234,8 +235,8 @@
           <ellipse class="cup-rim-inner" cx="160" cy="23" rx="120" ry="12"/>
           <path class="cup-highlight" d="M55 62 L92 220"/>
         </svg>
-        <div class="cup-mark cup-mark--low"><span>低水位 ${LOW_THRESHOLD}%</span></div>
-        <div class="cup-mark cup-mark--high"><span>高水位 ${THRESHOLD}%</span></div>
+        <div class="cup-mark cup-mark--low" data-cup-mark="low" style="bottom: ${thresholdToCupBottom(state.lowThreshold).toFixed(2)}%"><span data-cup-label="low">低水位 ${state.lowThreshold}%</span></div>
+        <div class="cup-mark cup-mark--high" data-cup-mark="high" style="bottom: ${thresholdToCupBottom(state.highThreshold).toFixed(2)}%"><span data-cup-label="high">高水位 ${state.highThreshold}%</span></div>
       </div>
     </div>`;
   }
@@ -294,6 +295,8 @@
     completed: false,
     alarmOn: false,
     lowAlarmOn: false,
+    lowThreshold: DEFAULT_LOW_THRESHOLD,
+    highThreshold: DEFAULT_HIGH_THRESHOLD,
     soundOn: true,
     sim: { running: false, raf: 0, timer: 0, runId: 0 },
   };
@@ -325,6 +328,7 @@
     simulateBtn: document.getElementById('simulateBtn'),
     simulateBtnText: document.getElementById('simulateBtnText'),
     resetWaterBtn: document.getElementById('resetWaterBtn'),
+    thresholdBtn: document.getElementById('thresholdBtn'),
     soundBtn: document.getElementById('soundBtn'),
     soundBtnLabel: document.getElementById('soundBtnLabel'),
     helpBtn: document.getElementById('helpBtn'),
@@ -355,6 +359,7 @@
   });
 
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const thresholdToCupBottom = (value) => 4 + Number(value) * 0.88;
   const terminalOwner = (id) => String(id).split(':')[0];
   const terminalIndex = (id) => Number(String(id).split(':')[1]);
   const terminalSide = (id) => {
@@ -563,11 +568,11 @@
   }
 
   function isAlarmActive() {
-    return allPlaced() && isCircuitValid() && state.switchClosed && state.water >= THRESHOLD;
+    return allPlaced() && isCircuitValid() && state.switchClosed && state.water >= state.highThreshold;
   }
 
   function isLowAlarmActive() {
-    return allPlaced() && isCircuitValid() && state.switchClosed && state.water <= LOW_THRESHOLD;
+    return allPlaced() && isCircuitValid() && state.switchClosed && state.water <= state.lowThreshold;
   }
 
   function countEndpointsByComponent() {
@@ -829,6 +834,30 @@
     scene.classList.toggle('has-water', pct > 0.4);
   }
 
+  function updateThresholdUI() {
+    document.querySelectorAll('[data-threshold-value]').forEach((el) => {
+      const field = el.dataset.thresholdValue;
+      const value = field === 'low' ? state.lowThreshold : state.highThreshold;
+      setText(el, `${value}%`);
+    });
+    dom.appShell.querySelectorAll('[data-slider-mark]').forEach((el) => {
+      const field = el.dataset.sliderMark;
+      const value = field === 'low' ? state.lowThreshold : state.highThreshold;
+      el.style.left = `${value}%`;
+    });
+    dom.appShell.querySelectorAll('[data-cup-mark]').forEach((el) => {
+      const field = el.dataset.cupMark;
+      const value = field === 'low' ? state.lowThreshold : state.highThreshold;
+      el.style.bottom = `${thresholdToCupBottom(value).toFixed(2)}%`;
+      const label = el.querySelector('[data-cup-label]');
+      if (label) setText(label, `${field === 'low' ? '低水位' : '高水位'} ${value}%`);
+    });
+    if (dom.thresholdBtn) {
+      dom.thresholdBtn.setAttribute('aria-label', `设置告警阈值，当前低水位 ${state.lowThreshold}%，高水位 ${state.highThreshold}%`);
+      dom.thresholdBtn.title = `设置告警阈值（当前低 ${state.lowThreshold}% / 高 ${state.highThreshold}%）`;
+    }
+  }
+
   function syncAlarmVisuals() {
     const alertOn = state.alarmOn || state.lowAlarmOn;
     SLOT_KEYS.forEach((key) => {
@@ -943,7 +972,7 @@
         text = '请加水';
         chip = '低水位';
       } else if (state.switchClosed) {
-        text = `准备就绪，把水位升到 ${THRESHOLD}% 再测试`;
+        text = `准备就绪，把水位升到 ${state.highThreshold}% 再测试`;
       }
       setStep(3, 'current', chip, text);
     } else {
@@ -988,8 +1017,8 @@
     }
     if (!state.switchClosed) return '导线连好啦！点一下实验台上的开关，让它闭合。';
     if (state.alarmOn) return '水位达到高水位警戒线，警报器响啦！';
-    if (state.lowAlarmOn) return `水位太低啦！低水位告警提醒我们加水，把水位升到 ${THRESHOLD}% 完成测试吧。`;
-    if (state.water > 0) return `继续调高水位，看看它到达 ${THRESHOLD}% 时警报器会不会响。`;
+    if (state.lowAlarmOn) return `水位太低啦！低水位告警提醒我们加水，把水位升到 ${state.highThreshold}% 完成测试吧。`;
+    if (state.water > 0) return `继续调高水位，看看它到达 ${state.highThreshold}% 时警报器会不会响。`;
     return '准备就绪！拖动水位条，或点击“开始水位模拟”检验一下吧。';
   }
 
@@ -1006,6 +1035,7 @@
     setText(dom.simulateBtnText, running ? '水位上升中…' : '开始水位模拟');
     dom.resetWaterBtn.disabled = running || state.water <= 0;
     dom.simulateBtn.setAttribute('aria-label', running ? '水位正在上升' : '开始水位模拟');
+    if (dom.thresholdBtn) dom.thresholdBtn.disabled = running;
   }
 
   function refreshUI() {
@@ -1298,7 +1328,7 @@
             </li>
             <li class="help-step">
               <span class="help-num">3</span>
-              <p><b>闭合开关并测试：</b>点一下实验台上的开关让它闭合，再拖动水位条或点“开始水位模拟”。水位降到 ${LOW_THRESHOLD}% 或更低会发出低水位告警；把水位升到 ${THRESHOLD}% 会发出高水位警报，并完成任务。</p>
+              <p><b>闭合开关并测试：</b>点一下实验台上的开关让它闭合，再拖动水位条或点“开始水位模拟”。水位降到 ${state.lowThreshold}% 或更低会发出低水位告警；把水位升到 ${state.highThreshold}% 会发出高水位警报，并完成任务。水位控制区右侧的“阈值”按钮可以调整这两个数值。</p>
             </li>
           </ol>
         </div>
@@ -1306,7 +1336,7 @@
           <h3>${iconSVG('i-bulb')}水位警报器是怎样工作的？</h3>
           <p>水面上升或下降时，泡沫球受到水的浮力跟着升降，通过细线带动杠杆，让检测器的低水位或高水位触点闭合。再闭合控制区的开关，电路就接通了，电流通过蜂鸣器，警报器就提醒我们。</p>
           <p class="help-formula">电池 → 开关 → 浮球检测器 → 蜂鸣器 → 电池</p>
-          <p>水位在 ${LOW_THRESHOLD + 1}%–${THRESHOLD - 1}% 的安全范围内时，检测器触点没有闭合，电路是断开的，警报器就不会响。真实的星爱牛材料包主要演示高水位报警；本页扩展了低水位告警，并把浮球检测和手动开关分成两个元件，方便观察电路和浮力。</p>
+          <p>水位在 ${state.lowThreshold + 1}%–${state.highThreshold - 1}% 的安全范围内时，检测器触点没有闭合，电路是断开的，警报器就不会响。真实的星爱牛材料包主要演示高水位报警；本页扩展了低水位告警，并把浮球检测和手动开关分成两个元件，方便观察电路和浮力。</p>
         </div>
         <div class="help-section">
           <h3>${iconSVG('i-alert')}安全提醒</h3>
@@ -1324,11 +1354,11 @@
       <div class="modal-art result-art--success" aria-hidden="true">${successArtHTML()}</div>
       <p class="modal-kicker">MISSION COMPLETE · 拼装成功</p>
       <h2 class="modal-title" id="modalTitle">水位警报器响起来啦！</h2>
-      <p class="modal-lead">当水位到达 <strong>${THRESHOLD}%</strong> 的高水位警戒线，泡沫球被浮力抬到警戒位置，检测器接通高水位触点，电流沿着闭合回路通过蜂鸣器，警报就响起来了。</p>
+      <p class="modal-lead">当水位到达 <strong>${state.highThreshold}%</strong> 的高水位警戒线，泡沫球被浮力抬到警戒位置，检测器接通高水位触点，电流沿着闭合回路通过蜂鸣器，警报就响起来了。</p>
       <div class="formula-card" aria-label="电流路径">
         <span>电池</span><span class="arrow">→</span><span>开关</span><span class="arrow">→</span><span class="water-step">浮球检测器</span><span class="arrow">→</span><span>蜂鸣器</span><span class="arrow">→</span><span>电池</span>
       </div>
-      <p class="modal-note">想一想：如果把水位降到 <strong>${LOW_THRESHOLD}%</strong> 或更低，警报器会怎样提醒？把开关断开又会怎样？</p>
+      <p class="modal-note">想一想：如果把水位降到 <strong>${state.lowThreshold}%</strong> 或更低，警报器会怎样提醒？把开关断开又会怎样？</p>
       <div class="modal-actions">
         <button class="btn btn-primary" type="button" data-modal-action="retest" data-autofocus>再测一次</button>
         <button class="btn btn-secondary" type="button" data-modal-action="observe">继续观察</button>
@@ -1366,7 +1396,7 @@
       <div class="modal-art modal-art--small" aria-hidden="true"><span class="help-badge help-badge--warn">${iconSVG('i-reset')}</span></div>
       <p class="modal-kicker modal-kicker--danger">清空重装</p>
       <h2 class="modal-title" id="modalTitle">要清空所有拼装吗？</h2>
-      <p class="modal-lead">所有已安装的元件、导线和水位都会恢复到初始状态，这一步不能撤销。</p>
+      <p class="modal-lead">所有已安装的元件、导线和水位都会恢复到初始状态，这一步不能撤销。告警阈值设置会保留。</p>
       <div class="modal-actions">
         <button class="btn btn-secondary" type="button" data-modal-action="cancel-reset" data-autofocus>再想想</button>
         <button class="btn btn-primary" type="button" data-modal-action="confirm-reset">清空重装</button>
@@ -1374,7 +1404,159 @@
     openModal({ html, type: 'confirm' });
   }
 
-  function handleModalAction(action) {
+  function thresholdPairError(low, high) {
+    if (!Number.isInteger(low) || !Number.isInteger(high)) return '请输入 0–100 的整数。';
+    if (low < 0 || low > 100 || high < 0 || high > 100) return '阈值必须在 0%–100% 之间。';
+    if (low >= high) return '高水位必须大于低水位。';
+    if (high - low < 2) return '高水位至少要比低水位大 2%，给水位留出安全范围。';
+    return '';
+  }
+
+  function loadStoredThresholds() {
+    try {
+      const raw = window.localStorage.getItem(THRESHOLD_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      const low = Number(saved.low);
+      const high = Number(saved.high);
+      if (!thresholdPairError(low, high)) {
+        state.lowThreshold = low;
+        state.highThreshold = high;
+      }
+    } catch (err) {
+      /* 本地存储不可用或内容无效时使用默认阈值 */
+    }
+  }
+
+  function saveThresholds() {
+    try {
+      window.localStorage.setItem(THRESHOLD_STORAGE_KEY, JSON.stringify({ low: state.lowThreshold, high: state.highThreshold }));
+    } catch (err) {
+      /* 本地存储不可用时，设置仍会在当前页面生效 */
+    }
+  }
+
+  function readThresholdInputs() {
+    const lowEl = dom.modalContent.querySelector('[data-threshold-input="low"]');
+    const highEl = dom.modalContent.querySelector('[data-threshold-input="high"]');
+    if (!lowEl || !highEl) return { lowEl: null, highEl: null, error: '找不到阈值输入框。' };
+    const lowRaw = lowEl.value.trim();
+    const highRaw = highEl.value.trim();
+    const low = Number(lowRaw);
+    const high = Number(highRaw);
+    let error = '';
+    if (lowRaw === '' || highRaw === '') error = '请输入 0–100 的整数。';
+    else error = thresholdPairError(low, high);
+    return { low, high, error, lowEl, highEl };
+  }
+
+  function updateThresholdModalUI() {
+    const result = readThresholdInputs();
+    const preview = dom.modalContent.querySelector('[data-threshold-preview]');
+    const errorEl = dom.modalContent.querySelector('[data-threshold-error]');
+    const applyBtn = dom.modalContent.querySelector('[data-modal-action="apply-thresholds"]');
+    if (errorEl) {
+      errorEl.hidden = !result.error;
+      setText(errorEl, result.error || '');
+    }
+    if (preview) {
+      if (result.error) {
+        preview.hidden = true;
+        preview.innerHTML = '';
+      } else {
+        preview.hidden = false;
+        preview.innerHTML = `低水位告警：≤ <strong>${result.low}%</strong>　高水位警报：≥ <strong>${result.high}%</strong>　安全范围：<strong>${result.low + 1}%–${result.high - 1}%</strong>`;
+      }
+    }
+    if (applyBtn) applyBtn.disabled = !!result.error;
+    return result;
+  }
+
+  function setThresholdInputs(low, high) {
+    const lowEl = dom.modalContent.querySelector('[data-threshold-input="low"]');
+    const highEl = dom.modalContent.querySelector('[data-threshold-input="high"]');
+    if (lowEl) lowEl.value = String(low);
+    if (highEl) highEl.value = String(high);
+    updateThresholdModalUI();
+  }
+
+  function openThresholdModal() {
+    if (state.sim.running) {
+      showToast('水位正在上升，等模拟结束再设置阈值吧。', 'info', 2200);
+      return;
+    }
+    if (modalInfo.open) return;
+    sound.click();
+    const html = `
+      <div class="modal-art modal-art--small" aria-hidden="true"><span class="help-badge"><svg class="icon"><use href="#i-tune"/></svg></span></div>
+      <p class="modal-kicker">THRESHOLD SETTINGS</p>
+      <h2 class="modal-title" id="modalTitle">告警阈值设置</h2>
+      <p class="modal-lead">可以分别设置低水位告警和高水位警报的触发水位。</p>
+      <div class="threshold-form">
+        <div class="threshold-field threshold-field--low">
+          <label class="threshold-field-copy" for="thresholdLowInput">
+            <strong>低水位告警</strong>
+            <small>水位降到这个值或更低时提醒加水</small>
+          </label>
+          <div class="threshold-input-group">
+            <button class="threshold-step" type="button" data-modal-action="threshold-step" data-field="low" data-delta="-1" aria-label="减小低水位阈值">−</button>
+            <input class="threshold-input" id="thresholdLowInput" data-threshold-input="low" data-autofocus type="number" min="0" max="100" step="1" inputmode="numeric" value="${state.lowThreshold}" aria-label="低水位阈值，百分比">
+            <span class="threshold-unit">%</span>
+            <button class="threshold-step" type="button" data-modal-action="threshold-step" data-field="low" data-delta="1" aria-label="增大低水位阈值">+</button>
+          </div>
+        </div>
+        <div class="threshold-field threshold-field--high">
+          <label class="threshold-field-copy" for="thresholdHighInput">
+            <strong>高水位警报</strong>
+            <small>水位升到这个值或更高时完成高水位测试</small>
+          </label>
+          <div class="threshold-input-group">
+            <button class="threshold-step" type="button" data-modal-action="threshold-step" data-field="high" data-delta="-1" aria-label="减小高水位阈值">−</button>
+            <input class="threshold-input" id="thresholdHighInput" data-threshold-input="high" type="number" min="0" max="100" step="1" inputmode="numeric" value="${state.highThreshold}" aria-label="高水位阈值，百分比">
+            <span class="threshold-unit">%</span>
+            <button class="threshold-step" type="button" data-modal-action="threshold-step" data-field="high" data-delta="1" aria-label="增大高水位阈值">+</button>
+          </div>
+        </div>
+        <p class="threshold-preview" data-threshold-preview></p>
+        <p class="threshold-error" data-threshold-error role="alert" hidden></p>
+        <button class="threshold-default" type="button" data-modal-action="threshold-defaults">恢复默认值（${DEFAULT_LOW_THRESHOLD}% / ${DEFAULT_HIGH_THRESHOLD}%）</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-modal-action="threshold-cancel">取消</button>
+        <button class="btn btn-teal" type="button" data-modal-action="apply-thresholds">应用阈值</button>
+      </div>`;
+    openModal({ html, type: 'threshold' });
+    updateThresholdModalUI();
+  }
+
+  function applyThresholdsFromModal() {
+    const result = readThresholdInputs();
+    if (result.error) {
+      updateThresholdModalUI();
+      const lowValue = Number(result.lowEl && result.lowEl.value.trim());
+      const focusEl = Number.isInteger(lowValue) && lowValue >= 0 && lowValue <= 100 ? result.highEl : result.lowEl;
+      if (focusEl) {
+        focusEl.focus();
+        if (typeof focusEl.select === 'function') focusEl.select();
+      }
+      return;
+    }
+    closeModal();
+    state.lowThreshold = result.low;
+    state.highThreshold = result.high;
+    saveThresholds();
+    updateThresholdUI();
+    syncAlarmState();
+    updateLiveStatus();
+    updateSteps();
+    updateProgressBadge();
+    updateCoach();
+    updateControls();
+    showToast(`告警阈值已更新：低水位 ${result.low}% / 高水位 ${result.high}%`, 'success', 2700);
+    maybeCompleteManual();
+  }
+
+  function handleModalAction(action, actionEl) {
     switch (action) {
       case 'retest':
         closeModal();
@@ -1396,6 +1578,28 @@
         break;
       case 'open-help':
         openHelpModal();
+        break;
+      case 'threshold-step': {
+        const field = actionEl && actionEl.dataset.field;
+        const delta = Number(actionEl && actionEl.dataset.delta) || 0;
+        const input = dom.modalContent.querySelector(`[data-threshold-input="${field}"]`);
+        if (input) {
+          const current = Number(input.value);
+          const fallback = field === 'low' ? state.lowThreshold : state.highThreshold;
+          const base = Number.isInteger(current) && current >= 0 && current <= 100 ? current : fallback;
+          input.value = String(clamp(base + delta, 0, 100));
+          updateThresholdModalUI();
+        }
+        break;
+      }
+      case 'threshold-defaults':
+        setThresholdInputs(DEFAULT_LOW_THRESHOLD, DEFAULT_HIGH_THRESHOLD);
+        break;
+      case 'threshold-cancel':
+        closeModal();
+        break;
+      case 'apply-thresholds':
+        applyThresholdsFromModal();
         break;
       default:
         closeModal();
@@ -2290,7 +2494,11 @@
     }
     const actionEl = event.target.closest ? event.target.closest('[data-modal-action]') : null;
     if (!actionEl) return;
-    handleModalAction(actionEl.dataset.modalAction);
+    handleModalAction(actionEl.dataset.modalAction, actionEl);
+  }
+
+  function onThresholdModalInput(event) {
+    if (event.target.closest && event.target.closest('[data-threshold-input]')) updateThresholdModalUI();
   }
 
   function onKeyDown(event) {
@@ -2356,6 +2564,8 @@
     dom.soundBtn.addEventListener('click', toggleSound);
     dom.helpBtn.addEventListener('click', onHelpClick);
     dom.resetBtn.addEventListener('click', onResetClick);
+    if (dom.thresholdBtn) dom.thresholdBtn.addEventListener('click', openThresholdModal);
+    dom.modalContent.addEventListener('input', onThresholdModalInput);
     dom.modal.addEventListener('click', onModalClick);
 
     document.addEventListener('pointerdown', unlockAudioOnce, { capture: true, passive: true, once: true });
@@ -2365,7 +2575,9 @@
   }
 
   function init() {
+    loadStoredThresholds();
     renderParts();
+    updateThresholdUI();
     renderAllSlots();
     renderWires();
     bindEvents();
