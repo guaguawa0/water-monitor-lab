@@ -14,7 +14,7 @@
     battery: { no: '01', name: '电源区', hint: '提供电能', icon: 'i-bolt' },
     switch: { no: '02', name: '控制区', hint: '控制通断', icon: 'i-switch' },
     buzzer: { no: '03', name: '发声区', hint: '通电发声', icon: 'i-sound' },
-    tank: { no: '04', name: '检测区', hint: '感知水位', icon: 'i-drop' },
+    tank: { no: '04', name: '检测区', hint: '浮球感知水位', icon: 'i-drop' },
   };
 
   const COMPONENTS = {
@@ -43,12 +43,12 @@
       terminalAria: ['蜂鸣器接线柱 1', '蜂鸣器接线柱 2'],
     },
     tank: {
-      name: '水位探头',
-      desc: '探针遇水就导通',
+      name: '浮球检测器',
+      desc: '浮球抬升，接通电路',
       usable: true,
       slot: 'tank',
       terminals: ['A', 'B'],
-      terminalAria: ['水位探头探针 A', '水位探头探针 B'],
+      terminalAria: ['浮球检测器接线柱 A', '浮球检测器接线柱 B'],
     },
     bulb: {
       name: '小灯泡',
@@ -67,42 +67,54 @@
   const iconSVG = (name, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#${name}"></use></svg>`;
 
   function batteryArt() {
-    return `<svg class="art-svg art-battery" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
-      <ellipse cx="80" cy="86" rx="52" ry="6" fill="#0c2632" opacity=".16"/>
-      <g stroke="#153443" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
-        <rect x="43" y="20" width="30" height="54" rx="8" fill="#ffcf5a"/>
-        <rect x="51" y="11" width="14" height="11" rx="3.5" fill="#d8e1e3"/>
-        <rect x="43" y="20" width="30" height="12" rx="8" fill="#ef6f4f"/>
-        <rect x="87" y="20" width="30" height="54" rx="8" fill="#ffcf5a"/>
-        <rect x="95" y="11" width="14" height="11" rx="3.5" fill="#d8e1e3"/>
-        <rect x="87" y="20" width="30" height="12" rx="8" fill="#ef6f4f"/>
-        <path d="M61 42l-9 13h8l-3 11 11-15h-8l3-9z" fill="#153443" stroke="none"/>
-        <path d="M105 42l-9 13h8l-3 11 11-15h-8l3-9z" fill="#153443" stroke="none"/>
-        <rect x="27" y="58" width="106" height="26" rx="10" fill="#1c8c94"/>
-        <rect x="35" y="65" width="90" height="12" rx="6" fill="#0c4d57" stroke="none"/>
-        <circle cx="46" cy="71" r="3.6" fill="#ffd166" stroke="none"/>
-        <circle cx="114" cy="71" r="3.6" fill="#ffd166" stroke="none"/>
+    return `<svg class="art-svg art-battery" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+      <ellipse cx="80" cy="111" rx="43" ry="5" fill="#103247" opacity=".16"/>
+      <path d="M118 30c17-5 27 4 29 20" fill="none" stroke="#e2563f" stroke-width="4.2" stroke-linecap="round"/>
+      <path d="M42 94c-15 4-23 12-25 19" fill="none" stroke="#24383f" stroke-width="4.2" stroke-linecap="round"/>
+      <g stroke="#12303e" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="39" y="18" width="82" height="84" rx="16" fill="#1b2d35"/>
+        <rect x="53" y="9" width="26" height="77" rx="8" fill="#234440"/>
+        <rect x="81" y="9" width="26" height="77" rx="8" fill="#234440"/>
+        <rect x="59" y="2" width="13" height="11" rx="3" fill="#d7e3e5"/>
+        <rect x="87" y="2" width="13" height="11" rx="3" fill="#d7e3e5"/>
+        <rect x="53" y="9" width="26" height="13" rx="8" fill="#dbe6e8"/>
+        <rect x="81" y="9" width="26" height="13" rx="8" fill="#dbe6e8"/>
+        <rect x="53" y="38" width="26" height="25" fill="#2f8b72" stroke="none"/>
+        <rect x="81" y="38" width="26" height="25" fill="#2f8b72" stroke="none"/>
+        <rect x="39" y="64" width="82" height="38" rx="14" fill="#14252c"/>
+        <circle cx="52" cy="84" r="4" fill="#ffc93f" stroke="none"/>
+        <circle cx="108" cy="84" r="4" fill="#ffc93f" stroke="none"/>
+        <rect x="63" y="80" width="34" height="8" rx="4" fill="#0d1b21" stroke="none"/>
       </g>
-      <path d="M50 40v17M94 40v17" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M60 47l-5 8h5l-2 8 7-10h-5l2-6z" fill="#f5fbfc" stroke="none"/>
+      <path d="M88 47l-5 8h5l-2 8 7-10h-5l2-6z" fill="#f5fbfc" stroke="none"/>
+      <path d="M60 22v14M88 22v14" stroke="#fff" stroke-opacity=".35" stroke-width="2.2" stroke-linecap="round"/>
     </svg>`;
   }
 
   function switchArt() {
-    return `<svg class="art-svg art-switch" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
-      <ellipse cx="80" cy="85" rx="48" ry="6" fill="#0c2632" opacity=".14"/>
-      <g stroke="#153443" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
-        <rect x="30" y="58" width="100" height="24" rx="9" fill="#f5e5c1"/>
-        <rect x="43" y="45" width="13" height="22" rx="5" fill="#cbd6d9"/>
-        <rect x="102" y="45" width="13" height="22" rx="5" fill="#cbd6d9"/>
-        <circle class="switch-led-halo" cx="80" cy="70" r="11" fill="#ffd166" stroke="none"/>
-        <circle class="switch-led" cx="80" cy="70" r="4.5" fill="#b8c4c7" stroke="none"/>
+    return `<svg class="art-svg art-switch" viewBox="0 0 160 104" aria-hidden="true" focusable="false">
+      <ellipse cx="80" cy="97" rx="47" ry="5" fill="#103247" opacity=".15"/>
+      <g stroke="#12303e" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="29" y="74" width="102" height="17" rx="8" fill="#d9e7ea"/>
+        <circle cx="43" cy="82.5" r="3.6" fill="#f6fbfc" stroke-width="2.2"/>
+        <circle cx="117" cy="82.5" r="3.6" fill="#f6fbfc" stroke-width="2.2"/>
+        <rect x="47" y="33" width="66" height="45" rx="12" fill="#1e87c9"/>
+        <rect x="54" y="38" width="52" height="9" rx="4.5" fill="#62b3e2" stroke="none"/>
+        <rect x="58" y="25" width="18" height="15" rx="5" fill="#e9f2f4"/>
+        <rect x="58" y="76" width="7" height="12" rx="2.5" fill="#b8c9cd"/>
+        <rect x="79" y="76" width="7" height="12" rx="2.5" fill="#b8c9cd"/>
+        <rect x="100" y="76" width="7" height="12" rx="2.5" fill="#b8c9cd"/>
+        <rect x="104" y="22" width="18" height="32" rx="6" fill="#aebfc4"/>
+        <circle cx="113" cy="38" r="4.2" fill="#f2f7f8" stroke-width="2.2"/>
         <g class="switch-lever">
-          <path d="M50 49h58" stroke="#153443" stroke-width="14" stroke-linecap="round" fill="none"/>
-          <path d="M50 49h58" stroke="#f0884b" stroke-width="8" stroke-linecap="round" fill="none"/>
-          <circle cx="110" cy="49" r="8.5" fill="#ffd166"/>
-          <circle cx="50" cy="49" r="5" fill="#fff6dd" stroke-width="2.6"/>
+          <path d="M60 37H111" fill="none" stroke="#12303e" stroke-width="10" stroke-linecap="round"/>
+          <path d="M60 37H111" fill="none" stroke="#eef5f6" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="55" cy="37" r="8.5" fill="#ffc83d"/>
+          <circle cx="55" cy="37" r="3" fill="#f8fcff" stroke="none"/>
         </g>
       </g>
+      <rect x="70" y="52" width="22" height="7" rx="3.5" fill="#ffffff" opacity=".22"/>
     </svg>`;
   }
 
@@ -129,19 +141,44 @@
   }
 
   function tankArtStatic() {
-    return `<svg class="art-svg art-tank" viewBox="0 0 160 104" aria-hidden="true" focusable="false">
-      <ellipse cx="80" cy="97" rx="50" ry="5" fill="#0c2632" opacity=".14"/>
-      <g stroke="#153443" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
-        <rect x="28" y="22" width="104" height="72" rx="13" fill="#eefafe"/>
-        <path d="M31 62c11-6 22-6 33 0s22 6 33 0 22-6 31 0v18a10 10 0 0 1-10 10H41a10 10 0 0 1-10-10V62Z" fill="#63c7e2" stroke="none"/>
-        <path d="M31 62c11-6 22-6 33 0s22 6 33 0 22-6 31 0" fill="none" stroke="#b9edf8" stroke-width="4"/>
-        <rect x="51" y="8" width="10" height="37" rx="5" fill="#cbd6d9"/>
-        <rect x="99" y="8" width="10" height="37" rx="5" fill="#cbd6d9"/>
-        <rect x="28" y="22" width="104" height="72" rx="13" fill="none"/>
-        <path d="M40 45h80" fill="none" stroke="#ef6f4f" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round"/>
+    return `<svg class="art-svg art-tank" viewBox="0 0 160 110" aria-hidden="true" focusable="false">
+      <ellipse cx="82" cy="105" rx="50" ry="5" fill="#103247" opacity=".14"/>
+      <rect x="38" y="96" width="90" height="8" rx="4" fill="#2e9fe6" stroke="#12303e" stroke-width="3"/>
+      <g stroke="#12303e" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M60 52H120L110 96H70Z" fill="#eaf9fd"/>
+        <path d="M67 74c6-4 12-4 18 0s12 4 18 0 9-4 12-2l-5 22H70Z" fill="#65c8e2" stroke="none"/>
+        <path d="M67 74c6-4 12-4 18 0s12 4 18 0 9-4 12-2" fill="none" stroke="#d8f7ff" stroke-width="3"/>
+        <path d="M60 52H120" fill="none"/>
+        <path d="M66 70h52" fill="none" stroke="#e86a45" stroke-width="2.4" stroke-dasharray="4 4" stroke-linecap="round"/>
       </g>
-      <circle cx="64" cy="82" r="3" fill="#fff" opacity=".6"/>
-      <circle cx="92" cy="74" r="2.2" fill="#fff" opacity=".6"/>
+      <path d="M104 24C104 38 103 48 103 60" fill="none" stroke="#f3f8f5" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="103" cy="66" r="10" fill="#fff" stroke="#12303e" stroke-width="3"/>
+      <circle cx="99" cy="62" r="3.4" fill="#fff" opacity=".85"/>
+      <g class="tray-lever" stroke="#12303e" stroke-width="2.6" stroke-linejoin="round">
+        <path d="M20 22H138" fill="none" stroke-width="9" stroke-linecap="round"/>
+        <path d="M20 22H138" fill="none" stroke="#edf4f5" stroke-width="5" stroke-linecap="round"/>
+        <rect x="12" y="16" width="15" height="12" rx="4" fill="#ffc83d"/>
+        <rect x="129" y="16" width="15" height="12" rx="4" fill="#ffc83d"/>
+        <rect x="43" y="12" width="15" height="20" rx="4" fill="#ffc83d"/>
+      </g>
+      <circle cx="103" cy="56" r="2.6" fill="#f0a11c" stroke="#12303e" stroke-width="2"/>
+    </svg>`;
+  }
+
+  function tankGhostArt() {
+    return `<svg class="tank-ghost-svg" viewBox="0 0 200 280" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 42H192" stroke-width="9"/>
+        <rect x="1" y="33" width="20" height="18" rx="5" fill="currentColor" stroke="none"/>
+        <rect x="179" y="33" width="20" height="18" rx="5" fill="currentColor" stroke="none"/>
+        <rect x="56" y="30" width="22" height="34" rx="6" fill="currentColor" stroke="none"/>
+        <path d="M164 43V184" stroke-width="3"/>
+        <circle cx="164" cy="205" r="25" stroke-width="7"/>
+        <path d="M68 168H190L176 262H82Z" stroke-width="7"/>
+        <path d="M74 207c12-8 24-8 36 0s24 8 36 0 18-6 26-2" stroke-width="6"/>
+        <path d="M80 195h88" stroke-width="4" stroke-dasharray="6 9"/>
+      </g>
+      <rect x="36" y="258" width="154" height="14" rx="7" fill="currentColor" opacity=".55"/>
     </svg>`;
   }
 
@@ -182,21 +219,21 @@
     rubber: rubberArt,
   };
 
-  function tankStageHTML() {
-    return `<div class="tank-visual" aria-hidden="true">
-      <div class="tank-wrap">
-        <div class="tank-clip">
-          <div class="tank-water" data-tank-water>
-            <span class="tank-surface"></span>
-            <i class="tank-bubble tank-bubble--1"></i>
-            <i class="tank-bubble tank-bubble--2"></i>
-            <i class="tank-bubble tank-bubble--3"></i>
-          </div>
-          <div class="tank-target"><span>警戒线</span></div>
-        </div>
-        <span class="tank-glass"></span>
-        <i class="tank-probe tank-probe--a"></i>
-        <i class="tank-probe tank-probe--b"></i>
+  function detectionStageHTML() {
+    return `<div class="detector-scene" aria-hidden="true">
+      <div class="detector-lever"><i class="lever-pivot"></i></div>
+      <div class="detector-string"></div>
+      <div class="detector-ball"></div>
+      <div class="detector-cup">
+        <div class="cup-water-clip"><div class="cup-water"></div></div>
+        <svg class="cup-outline" viewBox="0 0 320 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path class="cup-glass" d="M20 20 L66 238 Q68 252 82 252 H238 Q252 252 254 238 L300 20 Z"/>
+          <ellipse class="cup-rim" cx="160" cy="20" rx="140" ry="18"/>
+          <ellipse class="cup-rim-line" cx="160" cy="20" rx="140" ry="18"/>
+          <ellipse class="cup-rim-inner" cx="160" cy="23" rx="120" ry="12"/>
+          <path class="cup-highlight" d="M55 62 L92 220"/>
+        </svg>
+        <div class="cup-mark"><span>警戒线 78%</span></div>
       </div>
     </div>`;
   }
@@ -275,11 +312,6 @@
     partsGrid: document.getElementById('partsGrid'),
     benchColumn: document.querySelector('.bench-column'),
     bench: document.getElementById('bench'),
-    monitorDisplay: document.getElementById('monitorDisplay'),
-    monitorLevel: document.getElementById('monitorLevel'),
-    monitorStatus: document.getElementById('monitorStatus'),
-    monitorFill: document.getElementById('monitorFill'),
-    deviceControls: document.getElementById('deviceControls'),
     wiresLayer: document.getElementById('wiresLayer'),
     wirePreviewLayer: document.getElementById('wirePreviewLayer'),
     coachText: document.getElementById('coachText'),
@@ -322,7 +354,11 @@
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
   const terminalOwner = (id) => String(id).split(':')[0];
   const terminalIndex = (id) => Number(String(id).split(':')[1]);
-  const terminalSide = (id) => (terminalIndex(id) === 0 ? -1 : 1);
+  const terminalSide = (id) => {
+    const owner = terminalOwner(id);
+    if (owner === 'battery' || owner === 'tank') return -1;
+    return terminalIndex(id) === 0 ? -1 : 1;
+  };
   const isTerminalId = (id) => typeof id === 'string' && /^(battery|switch|buzzer|tank):[01]$/.test(id);
 
   function setText(el, text) {
@@ -543,7 +579,7 @@
       const names = missingSlots.map((key) => SLOT_CONFIG[key].name).join('、');
       return {
         chips,
-        lead: `还有 ${missingSlots.length} 个区域空着：${names}。电路还没有搭起来，水位再高，监控器也不会报警。`,
+        lead: `还有 ${missingSlots.length} 个区域空着：${names}。电路还没有搭起来，水位再高，警报器也不会响。`,
         tips: [
           '回到实验台，把缺少的元件安装好。',
           '如果不确定选哪个零件，可以看看每个区域下方的小提示。',
@@ -559,7 +595,7 @@
       return {
         chips,
         lead: isBattery
-          ? '电池的正极和负极被同一根导线直接连在一起了！这会造成短路，电流不经过蜂鸣器，监控器不会报警。'
+          ? '电池的正极和负极被同一根导线直接连在一起了！这会造成短路，电流不经过蜂鸣器，警报器不会响。'
           : `有一根导线把${comp.name}的两个接线柱直接连在了一起，电流走了“捷径”，没有经过整个电路。`,
         tips: [
           isBattery ? '短路时电池会发热，一定要避免。' : '每个元件的两个接线柱应该分别通向其他元件，而不是互相连接。',
@@ -612,14 +648,14 @@
         lead: '导线已经连成了完整的电路，但开关还处于断开状态，电流不能通过。',
         tips: [
           '点一下实验台上的开关，让它闭合。',
-          '闭合后再点“开始水位模拟”，看看监控器会不会报警。',
+          '闭合后再点“开始水位模拟”，看看警报器会不会响。',
         ],
       };
     }
 
     return {
       chips,
-      lead: '电路已经接通，但监控器还是没有报警。再检查一下各个接线柱是否连接牢固。',
+      lead: '电路已经接通，但警报器还是没有响。再检查一下各个接线柱是否连接牢固。',
       tips: [
         '点一下导线拆掉后重新连接，确保每个接线柱只接一根导线。',
         '如果还是不行，可以点“重新开始”从头再拼一次。',
@@ -647,7 +683,11 @@
     const cfg = SLOT_CONFIG[slotKey];
     const selected = state.selectedPart ? COMPONENTS[state.selectedPart] : null;
     const actionText = selected ? '点击安装已选零件' : '请从零件盒拖入或点选零件';
+    const ghost = slotKey === 'tank'
+      ? `<span class="slot-ghost-product" aria-hidden="true">${tankGhostArt()}</span>`
+      : '';
     return `<button class="slot-place" type="button" data-place-slot="${slotKey}" aria-label="${cfg.name}，空，${cfg.hint}。${actionText}">
+      ${ghost}
       <span class="slot-head">
         <span class="slot-chip"><span class="slot-no">${cfg.no}</span>${cfg.name}</span>
       </span>
@@ -671,7 +711,7 @@
     const cfg = COMPONENTS[comp];
     const slotCfg = SLOT_CONFIG[slotKey];
     let stage = '';
-    if (comp === 'tank') stage = tankStageHTML();
+    if (comp === 'tank') stage = detectionStageHTML();
     else if (comp === 'switch') stage = switchStageHTML();
     else stage = `<div class="comp-art">${ART_MAP[comp]()}</div>`;
 
@@ -767,11 +807,11 @@
   }
 
   function syncTankVisual() {
-    const tankWater = dom.slots.tank.querySelector('[data-tank-water]');
-    if (!tankWater) return;
+    const scene = dom.slots.tank.querySelector('.detector-scene');
+    if (!scene) return;
     const pct = clamp(state.water, 0, 100);
-    tankWater.style.height = `${pct}%`;
-    tankWater.classList.toggle('has-water', pct > 0.4);
+    scene.style.setProperty('--level', (pct / 100).toFixed(3));
+    scene.classList.toggle('has-water', pct > 0.4);
   }
 
   function syncAlarmVisuals() {
@@ -822,45 +862,6 @@
     const info = computeLiveStatus();
     if (dom.liveStatus.dataset.state !== info.state) dom.liveStatus.dataset.state = info.state;
     setText(dom.liveStatusText, info.text);
-    updateMonitorScreen();
-  }
-
-  function updateMonitorScreen() {
-    if (!dom.monitorDisplay) return;
-    const pct = clamp(Math.round(state.water), 0, 100);
-    setText(dom.monitorLevel, String(pct));
-    if (dom.monitorFill) dom.monitorFill.style.width = `${pct}%`;
-
-    const placedAll = allPlaced();
-    const valid = isCircuitValid();
-    let mode = 'idle';
-    let label = '待组装';
-    if (state.alarmOn) {
-      mode = 'alarm';
-      label = '警报！';
-    } else if (state.sim.running) {
-      mode = 'active';
-      label = '模拟中';
-    } else if (placedAll && valid) {
-      if (state.switchClosed) {
-        mode = 'active';
-        label = '监测中';
-      } else {
-        mode = 'ready';
-        label = '待机';
-      }
-    } else if (placedAll) {
-      label = '接线中';
-    }
-
-    if (dom.monitorDisplay.dataset.mode !== mode) dom.monitorDisplay.dataset.mode = mode;
-    setText(dom.monitorStatus, label);
-
-    if (dom.deviceControls) {
-      dom.deviceControls.dataset.power = placedAll ? 'on' : 'off';
-      dom.deviceControls.dataset.signal = placedAll && valid && state.switchClosed ? 'on' : 'off';
-      dom.deviceControls.dataset.alarm = state.alarmOn ? 'on' : 'off';
-    }
   }
 
   function setStep(n, status, stateHTML, description) {
@@ -914,7 +915,7 @@
       setStep(3, 'done', iconSVG('i-check'), '成功！水位到警戒线时自动报警');
     } else if (valid) {
       let text = '导线已连好，闭合开关再测试';
-      if (state.alarmOn) text = '监控器正在报警！';
+      if (state.alarmOn) text = '警报器响了！';
       else if (state.switchClosed) text = '准备就绪，调高水位或开始模拟';
       setStep(3, 'current', '进行中', text);
     } else {
@@ -930,8 +931,8 @@
 
   function getCoachMessage() {
     if (state.sim.running) {
-      if (state.alarmOn) return '水位碰到两根探针，电流通过水，监控器报警啦！';
-      return '水位正在上升，注意观察探针和监控器…';
+      if (state.alarmOn) return '泡沫球升到警戒线，检测器接通电路，警报器响啦！';
+      return '水位正在上升，注意观察泡沫球和警报器…';
     }
     if (partDrag && partDrag.active) {
       const comp = COMPONENTS[partDrag.partId];
@@ -957,8 +958,8 @@
       return '导线还没有围成一个完整的圈。点一下导线可以拆掉重连。';
     }
     if (!state.switchClosed) return '导线连好啦！点一下实验台上的开关，让它闭合。';
-    if (state.alarmOn) return '水位碰到两根探针，电流通过水，监控器报警啦！';
-    if (state.water > 0) return '继续调高水位，看看它到达警戒线时监控器会不会报警。';
+    if (state.alarmOn) return '泡沫球升到警戒线，检测器接通电路，警报器响啦！';
+    if (state.water > 0) return '继续调高水位，看看它到达警戒线时警报器会不会响。';
     return '准备就绪！拖动水位条，或点击“开始水位模拟”检验一下吧。';
   }
 
@@ -1065,7 +1066,7 @@
     dom.wiresLayer.innerHTML = state.wires.map((wire) => {
       const d = wirePath(wire.a, wire.b);
       if (!d) return '';
-      return `<g class="wire" data-wire="${wire.id}">
+      return `<g class="wire ${wire.id % 2 === 1 ? 'wire--red' : 'wire--black'}" data-wire="${wire.id}">
         <path class="wire-shadow" d="${d}"/>
         <path class="wire-base" d="${d}"/>
         <path class="wire-flow" d="${d}"/>
@@ -1267,15 +1268,15 @@
             </li>
             <li class="help-step">
               <span class="help-num">3</span>
-              <p><b>闭合开关并测试：</b>点一下实验台上的开关让它闭合，再拖动水位条或点“开始水位模拟”。水位到达 78% 时，看看监控器会不会报警。</p>
+              <p><b>闭合开关并测试：</b>点一下实验台上的开关让它闭合，再拖动水位条或点“开始水位模拟”。水位到达 78% 时，泡沫球升到警戒线，检测器接通，看看警报器会不会响。</p>
             </li>
           </ol>
         </div>
         <div class="help-section">
-          <h3>${iconSVG('i-bulb')}水位监控器为什么会报警？</h3>
-          <p>水能导电。水位升到警戒线时，两根探针同时被水淹没，电流就能从水里通过，把整个电路接通，蜂鸣器于是发出声音。</p>
-          <p class="help-formula">电池 → 探针 A → 水 → 探针 B → 蜂鸣器 → 开关 → 电池</p>
-          <p>水位低于警戒线时，探针之间没有水，电路是断开的，监控器就不会报警。</p>
+          <h3>${iconSVG('i-bulb')}水位警报器是怎样工作的？</h3>
+          <p>水位上升时，泡沫球受到水的浮力跟着上升；泡沫球通过细线带动杠杆，让检测器的触点闭合。再闭合控制区的开关，电路就接通了，电流通过蜂鸣器，警报器就响起来。</p>
+          <p class="help-formula">电池 → 开关 → 浮球检测器 → 蜂鸣器 → 电池</p>
+          <p>水位低于警戒线时，浮球位置较低，检测器的触点没有闭合，电路是断开的，警报器就不会响。真实的材料包用杠杆和微动开关控制电路；这里把浮球检测和手动开关分成两个元件，方便观察电路。</p>
         </div>
         <div class="help-section">
           <h3>${iconSVG('i-alert')}安全提醒</h3>
@@ -1292,10 +1293,10 @@
     const html = `
       <div class="modal-art result-art--success" aria-hidden="true">${successArtHTML()}</div>
       <p class="modal-kicker">MISSION COMPLETE · 拼装成功</p>
-      <h2 class="modal-title" id="modalTitle">水位监控器报警啦！</h2>
-      <p class="modal-lead">当水位到达 <strong>78%</strong> 的警戒线，水同时碰到两根探针，电流沿着闭合电路通过蜂鸣器，警报就响起来了。</p>
+      <h2 class="modal-title" id="modalTitle">水位警报器响起来啦！</h2>
+      <p class="modal-lead">当水位到达 <strong>78%</strong> 的警戒线，泡沫球被浮力抬到警戒位置，检测器接通电路，电流沿着闭合回路通过蜂鸣器，警报就响起来了。</p>
       <div class="formula-card" aria-label="电流路径">
-        <span>电池</span><span class="arrow">→</span><span>探针 A</span><span class="arrow">→</span><span class="water-step">水</span><span class="arrow">→</span><span>探针 B</span><span class="arrow">→</span><span>蜂鸣器</span><span class="arrow">→</span><span>开关</span><span class="arrow">→</span><span>电池</span>
+        <span>电池</span><span class="arrow">→</span><span>开关</span><span class="arrow">→</span><span class="water-step">浮球检测器</span><span class="arrow">→</span><span>蜂鸣器</span><span class="arrow">→</span><span>电池</span>
       </div>
       <p class="modal-note">想一想：如果把水位降到警戒线以下，或者断开开关，电路会发生什么变化？</p>
       <div class="modal-actions">
@@ -1311,7 +1312,7 @@
     const html = `
       <div class="modal-art result-art--fail" aria-hidden="true">${failArtHTML()}</div>
       <p class="modal-kicker modal-kicker--danger">再检查一下</p>
-      <h2 class="modal-title" id="modalTitle">水位升高了，监控器却没报警</h2>
+      <h2 class="modal-title" id="modalTitle">水位升高了，警报器却没响</h2>
       <div class="modal-chips">${chipsHTML}</div>
       <p class="modal-lead">${diag.lead}</p>
       <div class="tips-box">

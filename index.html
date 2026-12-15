@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3efe4">
-  <meta name="description" content="小学科学水位监控器模拟拼装实验室：在监控器拼装台上自由拖拽电池盒、开关、蜂鸣器和水位探头，连接导线，通过水位变化检验电路是否拼装成功。">
-  <title>水位监控器 · 电路拼装实验室</title>
+  <meta name="description" content="小学科学水位警报器模拟拼装实验室：参照蓝底板、黄立柱、透明水杯、泡沫浮球与杠杆的实验材料，自由拖拽电池盒、开关、蜂鸣器、浮球检测器，连接导线，通过水位变化检验电路是否拼装成功。">
+  <title>水位警报器 · 电路拼装实验室</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -26,13 +26,12 @@
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.8 2.2 17.8a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5"/><circle cx="12" cy="17.3" r=".8" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.8 14.6a5.5 5.5 0 1 1 6.4 0c-.7.6-1 1.2-1 2.4h-4.4c0-1.2-.3-1.8-1-2.4Z"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2 14 9l5.8 2L14 13l-2 5.8L10 13l-5.8-2L10 9l2-5.8Z"/><path d="m18.6 16 .7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7.7-2.1Z"/></symbol>
-    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.8" y="3.8" width="18.4" height="12.8" rx="3"/><path d="M8.2 20.6h7.6M12 16.6v4"/><path d="M7 11.4c1.3-.9 2.6-.9 3.9 0s2.6.9 3.9 0 2.5-.9 3.3-.5"/></symbol>
   </svg>
 
   <div id="appShell">
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="brand" aria-label="水位监控器 · 电路拼装实验室">
+        <div class="brand" aria-label="水位警报器 · 电路拼装实验室">
           <span class="brand-mark" aria-hidden="true">
             <svg viewBox="0 0 40 40" focusable="false">
               <path d="M20 5.5c5.2 7.2 9.4 11.4 9.4 17.1a9.4 9.4 0 0 1-18.8 0c0-5.7 4.2-9.9 9.4-17.1Z" fill="#f7fcfa"/>
@@ -40,7 +39,7 @@
             </svg>
           </span>
           <span class="brand-text">
-            <strong>水位监控器</strong>
+            <strong>水位警报器</strong>
             <span>电路拼装实验室</span>
           </span>
         </div>
@@ -83,7 +82,7 @@
               <svg class="icon"><use href="#i-drop"/></svg>
               <span><svg class="icon"><use href="#i-bolt"/></svg></span>
             </div>
-            <p>拼装一个水位监控器：当水位<strong>到达警戒线</strong>时，蜂鸣器能自动响起。</p>
+            <p>拼装一个水位警报器：当水位<strong>到达警戒线</strong>时，蜂鸣器能自动响起。</p>
             <div class="mission-meta">
               <span><i class="meta-dot meta-dot--drop"></i>警戒水位 <b>78%</b></span>
               <span><i class="meta-dot meta-dot--sun"></i>电池安全供电</span>
@@ -122,7 +121,7 @@
               <span class="mini-icon" aria-hidden="true"><svg class="icon"><use href="#i-bulb"/></svg></span>
               <strong>科学小知识</strong>
             </div>
-            <p>水能导电。当水位漫过两根探针，电流就会通过水，把电路接通。</p>
+            <p>水位上升时，泡沫球受到水的浮力上升，通过细线带动杠杆；到达警戒线时，检测器接通，警报器响起。</p>
             <p class="safety-line">
               <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
               本实验只用电池，千万不要用插座里的电！
@@ -135,7 +134,7 @@
           <div class="bench-heading">
             <div class="bench-title">
               <span class="eyebrow">WORKBENCH · 模拟拼装</span>
-              <h1><span class="hide-mobile">拼好水位监控器，</span>水位到警戒线时自动报警</h1>
+              <h1><span class="hide-mobile">拼好水位警报器，</span>水位到警戒线时自动报警</h1>
             </div>
             <div class="live-status" id="liveStatus" data-state="idle">
               <span class="status-dot" aria-hidden="true"></span>
@@ -143,47 +142,11 @@
             </div>
           </div>
 
-          <div class="bench" id="bench" role="group" aria-label="水位监控器拼装台：把零件安装到四个区域，再连接接线柱">
-            <div class="device-chassis" aria-hidden="true">
-              <i class="chassis-screw chassis-screw--tl"></i>
-              <i class="chassis-screw chassis-screw--tr"></i>
-              <i class="chassis-screw chassis-screw--bl"></i>
-              <i class="chassis-screw chassis-screw--br"></i>
+          <div class="bench" id="bench" role="group" aria-label="水位警报器拼装台：把零件安装到蓝色底板和黄色立柱旁，再连接接线柱">
+            <div class="apparatus" aria-hidden="true">
+              <div class="apparatus-post"></div>
+              <div class="apparatus-base"></div>
             </div>
-
-            <div class="monitor-display" id="monitorDisplay" data-mode="idle" aria-hidden="true">
-              <div class="monitor-screen">
-                <div class="monitor-screen-head">
-                  <span class="monitor-led"></span>
-                  <span class="monitor-name">水位监控器</span>
-                </div>
-                <div class="monitor-readout"><strong id="monitorLevel">0</strong><span>%</span></div>
-                <div class="monitor-meter">
-                  <span class="monitor-meter-fill" id="monitorFill"></span>
-                  <i class="monitor-meter-mark"></i>
-                </div>
-                <div class="monitor-status"><span class="monitor-status-dot"></span><span id="monitorStatus">待组装</span></div>
-              </div>
-            </div>
-
-            <div class="device-brand" aria-hidden="true">
-              <span class="device-brand-icon"><svg class="icon"><use href="#i-monitor"/></svg></span>
-              <span class="device-brand-text">
-                <strong>水位监控器</strong>
-                <small>WL-01 · 拼装实验台</small>
-              </span>
-            </div>
-
-            <div class="device-controls" id="deviceControls" data-power="off" data-signal="off" data-alarm="off" aria-hidden="true">
-              <div class="device-leds">
-                <span class="device-led device-led--power"><i></i><b>电源</b></span>
-                <span class="device-led device-led--signal"><i></i><b>监测</b></span>
-                <span class="device-led device-led--alarm"><i></i><b>报警</b></span>
-              </div>
-              <span class="device-grille"></span>
-              <span class="device-model">MODEL WL-01</span>
-            </div>
-
             <svg class="wires-layer" id="wiresLayer" aria-hidden="true"></svg>
             <div class="slot" data-slot="battery"></div>
             <div class="slot" data-slot="switch"></div>
@@ -245,7 +208,7 @@
       </div>
 
       <footer class="page-foot">
-        <span>水位监控器 · 小学科学电路拼装实验室</span>
+        <span>水位警报器 · 小学科学电路拼装实验室</span>
         <span class="foot-divider" aria-hidden="true">·</span>
         <span>安全实验，从电池开始</span>
       </footer>
