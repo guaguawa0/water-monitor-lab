@@ -504,6 +504,10 @@ ul {
   background: #ffd166;
 }
 
+.meta-dot--low {
+  background: #ffb45e;
+}
+
 .steps {
   display: flex;
   flex-direction: column;
@@ -790,6 +794,18 @@ ul {
   animation: statusPulse 0.55s ease-in-out infinite;
 }
 
+.live-status[data-state="low"] {
+  border-color: #f0d08a;
+  background: #fff7e2;
+  color: #825500;
+}
+
+.live-status[data-state="low"] .status-dot {
+  background: #dfa11b;
+  box-shadow: 0 0 0 4px rgba(223, 161, 27, 0.17);
+  animation: statusPulse 0.85s ease-in-out infinite;
+}
+
 /* 浅蓝色实验垫：参照蓝底板、黄立柱的实验材料包 */
 .bench {
   position: relative;
@@ -816,6 +832,13 @@ ul {
     0 0 0 2px rgba(232, 95, 59, 0.34),
     0 28px 52px -24px rgba(13, 65, 94, 0.54),
     inset 0 0 90px rgba(255, 154, 78, 0.1);
+}
+
+.bench-column.is-low-alarming .bench {
+  box-shadow:
+    0 0 0 2px rgba(223, 161, 27, 0.34),
+    0 28px 52px -24px rgba(13, 65, 94, 0.54),
+    inset 0 0 90px rgba(255, 196, 90, 0.1);
 }
 
 /* 实验材料包的蓝底板、黄立柱 */
@@ -1636,6 +1659,19 @@ ul {
   transform: translateY(-110%);
 }
 
+.cup-mark--low {
+  bottom: 21.6%;
+  border-top-color: #d99818;
+}
+
+.cup-mark--low span {
+  right: auto;
+  left: 0;
+  border-color: rgba(217, 152, 24, 0.45);
+  background: rgba(255, 250, 236, 0.92);
+  color: #8a5b00;
+}
+
 .slot[data-slot="tank"].filled {
   padding-bottom: 7px;
 }
@@ -1964,11 +2000,20 @@ ul {
   font-weight: 800;
 }
 
+.water-targets {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: auto;
+}
+
 .water-target {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-left: auto;
+  margin-left: 0;
   padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid #f6d2c6;
@@ -1980,6 +2025,18 @@ ul {
   white-space: nowrap;
 }
 
+.water-target--low {
+  border-color: #f0d699;
+  background: #fff8e6;
+  color: #855700;
+}
+
+.water-target--high {
+  border-color: #f6d2c6;
+  background: #fff0e9;
+  color: #b4472a;
+}
+
 .water-target .icon {
   width: 12px;
   height: 12px;
@@ -1988,6 +2045,10 @@ ul {
 
 .bench-column.is-alarming .water-value strong {
   color: var(--coral);
+}
+
+.bench-column.is-low-alarming .water-value strong {
+  color: #a96f00;
 }
 
 .slider-wrap {
@@ -2017,6 +2078,14 @@ ul {
   border-radius: 50%;
   background: var(--coral);
   transform: translateX(-50%);
+}
+
+.slider-mark--low {
+  background: #d99818;
+}
+
+.slider-mark--low::after {
+  background: #d99818;
 }
 
 .range {
@@ -4140,5 +4209,59 @@ body.is-dragging * {
 @media (max-width: 760px) {
   .cup-mark span {
     display: none;
+  }
+}
+
+/* 低水位告警：用琥珀色与高水位警报区分 */
+.slot[data-slot="tank"].is-low-alarming,
+.slot[data-slot="buzzer"].is-low-alarming {
+  animation: lowAlarmCard 1.12s ease-in-out infinite alternate;
+}
+
+.slot.is-low-alarming .buzzer-waves {
+  stroke: #d99818;
+  opacity: 1;
+}
+
+.slot.is-low-alarming .buzzer-waves--left {
+  animation: waveLeft 1.05s ease-in-out infinite alternate;
+}
+
+.slot.is-low-alarming .buzzer-waves--right {
+  animation: waveRight 1.05s ease-in-out infinite alternate;
+}
+
+.slot.is-low-alarming .buzzer-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: buzzShake 0.24s linear infinite;
+}
+
+.slot[data-slot="tank"].is-low-alarming .detector-scene {
+  filter: drop-shadow(0 0 11px rgba(223, 161, 27, 0.5)) drop-shadow(0 5px 7px rgba(11, 58, 83, 0.08));
+}
+
+.slot[data-slot="tank"].is-low-alarming .detector-ball {
+  box-shadow:
+    0 0 0 4px rgba(223, 161, 27, 0.28),
+    inset -4px -6px 10px rgba(75, 115, 128, 0.18),
+    0 4px 8px rgba(10, 54, 78, 0.22);
+}
+
+.slot[data-slot="tank"].is-low-alarming .cup-mark--low {
+  border-top-color: #e69d14;
+}
+
+.slot[data-slot="tank"].is-low-alarming .cup-mark--low span {
+  background: #fff4d6;
+  color: #7e5200;
+}
+
+@keyframes lowAlarmCard {
+  from {
+    box-shadow: 0 0 0 2px rgba(223, 161, 27, 0.3), 0 14px 22px -12px rgba(8, 59, 88, 0.38);
+  }
+  to {
+    box-shadow: 0 0 0 4px rgba(223, 161, 27, 0.52), 0 0 28px rgba(238, 177, 55, 0.34), 0 14px 22px -12px rgba(8, 59, 88, 0.38);
   }
 }

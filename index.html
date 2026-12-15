@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3efe4">
-  <meta name="description" content="小学科学水位警报器模拟拼装实验室：参照蓝底板、黄立柱、透明水杯、泡沫浮球与杠杆的实验材料，自由拖拽电池盒、开关、蜂鸣器、浮球检测器，连接导线，通过水位变化检验电路是否拼装成功。">
+  <meta name="description" content="小学科学水位警报器模拟拼装实验室：参照蓝底板、黄立柱、透明水杯、泡沫浮球与杠杆的实验材料，水位过低（20%）或过高（78%）时都会发出告警。">
   <title>水位警报器 · 电路拼装实验室</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
@@ -82,10 +82,10 @@
               <svg class="icon"><use href="#i-drop"/></svg>
               <span><svg class="icon"><use href="#i-bolt"/></svg></span>
             </div>
-            <p>拼装一个水位警报器：当水位<strong>到达警戒线</strong>时，蜂鸣器能自动响起。</p>
+            <p>拼装一个水位警报器：水位<strong>过低或过高</strong>时，蜂鸣器都能发出提醒。</p>
             <div class="mission-meta">
-              <span><i class="meta-dot meta-dot--drop"></i>警戒水位 <b>78%</b></span>
-              <span><i class="meta-dot meta-dot--sun"></i>电池安全供电</span>
+              <span><i class="meta-dot meta-dot--drop"></i>高水位 <b>78%</b></span>
+              <span><i class="meta-dot meta-dot--low"></i>低水位 <b>20%</b></span>
             </div>
           </div>
 
@@ -121,7 +121,7 @@
               <span class="mini-icon" aria-hidden="true"><svg class="icon"><use href="#i-bulb"/></svg></span>
               <strong>科学小知识</strong>
             </div>
-            <p>水位上升时，泡沫球受到水的浮力上升，通过细线带动杠杆；到达警戒线时，检测器接通，警报器响起。</p>
+            <p>泡沫球受到水的浮力，随水位升降并通过细线带动杠杆；水位过低或过高时，检测器接通，警报器就会提醒。</p>
             <p class="safety-line">
               <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
               本实验只用电池，千万不要用插座里的电！
@@ -134,7 +134,7 @@
           <div class="bench-heading">
             <div class="bench-title">
               <span class="eyebrow">WORKBENCH · 模拟拼装</span>
-              <h1><span class="hide-mobile">拼好水位警报器，</span>水位到警戒线时自动报警</h1>
+              <h1><span class="hide-mobile">拼好水位警报器，</span>水位过低或过高都能提醒</h1>
             </div>
             <div class="live-status" id="liveStatus" data-state="idle">
               <span class="status-dot" aria-hidden="true"></span>
@@ -165,9 +165,13 @@
                 <div class="water-meta">
                   <label class="water-label" for="waterSlider">水位调节</label>
                   <output class="water-value" for="waterSlider"><strong id="waterValue">0</strong><span>%</span></output>
-                  <span class="water-target"><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>警戒线 78%</span>
+                  <span class="water-targets">
+                    <span class="water-target water-target--low"><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>低 20%</span>
+                    <span class="water-target water-target--high"><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>高 78%</span>
+                  </span>
                 </div>
                 <div class="slider-wrap">
+                  <div class="slider-mark slider-mark--low" style="left: 20%" aria-hidden="true"></div>
                   <div class="slider-mark" style="left: 78%" aria-hidden="true"></div>
                   <input class="range" id="waterSlider" type="range" min="0" max="100" step="1" value="0" aria-label="水位调节" aria-valuetext="水位 0%">
                 </div>

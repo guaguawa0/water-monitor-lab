@@ -6,6 +6,7 @@
      ======================================================================== */
 
   const THRESHOLD = 78;
+  const LOW_THRESHOLD = 20;
   const SIM_DURATION = 4800;
   const SLOT_KEYS = ['battery', 'switch', 'buzzer', 'tank'];
   const PART_ORDER = ['battery', 'switch', 'buzzer', 'tank', 'bulb', 'rubber'];
@@ -44,7 +45,7 @@
     },
     tank: {
       name: '浮球检测器',
-      desc: '浮球抬升，接通电路',
+      desc: '水位异常时接通电路',
       usable: true,
       slot: 'tank',
       terminals: ['A', 'B'],
@@ -233,7 +234,8 @@
           <ellipse class="cup-rim-inner" cx="160" cy="23" rx="120" ry="12"/>
           <path class="cup-highlight" d="M55 62 L92 220"/>
         </svg>
-        <div class="cup-mark"><span>警戒线 78%</span></div>
+        <div class="cup-mark cup-mark--low"><span>低水位 ${LOW_THRESHOLD}%</span></div>
+        <div class="cup-mark cup-mark--high"><span>高水位 ${THRESHOLD}%</span></div>
       </div>
     </div>`;
   }
@@ -291,6 +293,7 @@
     hoverTerminal: null,
     completed: false,
     alarmOn: false,
+    lowAlarmOn: false,
     soundOn: true,
     sim: { running: false, raf: 0, timer: 0, runId: 0 },
   };
@@ -461,19 +464,27 @@
       }
     }
 
-    function startAlarm(limit = 3500) {
+    function startAlarm(limit = 3500, mode = 'high') {
       if (!state.soundOn) return;
       stopAlarm();
       const gen = ++alarmGen;
+      const lowMode = mode === 'low';
       const beep = () => {
         if (gen !== alarmGen || !state.soundOn) return;
-        tone(988, 0.13, 'square', 0.028);
-        window.setTimeout(() => {
-          if (gen === alarmGen && state.soundOn) tone(1319, 0.11, 'square', 0.025);
-        }, 170);
+        if (lowMode) {
+          tone(523.25, 0.16, 'triangle', 0.022);
+          window.setTimeout(() => {
+            if (gen === alarmGen && state.soundOn) tone(392, 0.17, 'triangle', 0.02);
+          }, 210);
+        } else {
+          tone(988, 0.13, 'square', 0.028);
+          window.setTimeout(() => {
+            if (gen === alarmGen && state.soundOn) tone(1319, 0.11, 'square', 0.025);
+          }, 170);
+        }
       };
       beep();
-      alarmTimer = window.setInterval(beep, 650);
+      alarmTimer = window.setInterval(beep, lowMode ? 940 : 650);
       alarmStopTimer = window.setTimeout(() => {
         if (gen === alarmGen) stopAlarm();
       }, limit);
@@ -555,6 +566,10 @@
     return allPlaced() && isCircuitValid() && state.switchClosed && state.water >= THRESHOLD;
   }
 
+  function isLowAlarmActive() {
+    return allPlaced() && isCircuitValid() && state.switchClosed && state.water <= LOW_THRESHOLD;
+  }
+
   function countEndpointsByComponent() {
     const counts = new Map(SLOT_KEYS.map((key) => [key, 0]));
     for (const wire of state.wires) {
@@ -579,7 +594,7 @@
       const names = missingSlots.map((key) => SLOT_CONFIG[key].name).join('、');
       return {
         chips,
-        lead: `还有 ${missingSlots.length} 个区域空着：${names}。电路还没有搭起来，水位再高，警报器也不会响。`,
+        lead: `还有 ${missingSlots.length} 个区域空着：${names}。电路还没有搭起来，水位变化时，警报器也不会响。`,
         tips: [
           '回到实验台，把缺少的元件安装好。',
           '如果不确定选哪个零件，可以看看每个区域下方的小提示。',
@@ -815,12 +830,15 @@
   }
 
   function syncAlarmVisuals() {
+    const alertOn = state.alarmOn || state.lowAlarmOn;
     SLOT_KEYS.forEach((key) => {
       dom.slots[key].classList.toggle('is-alarming', state.alarmOn && (key === 'tank' || key === 'buzzer'));
+      dom.slots[key].classList.toggle('is-low-alarming', state.lowAlarmOn && (key === 'tank' || key === 'buzzer'));
     });
-    dom.slots.tank.classList.toggle('is-conducting', state.alarmOn);
-    dom.wiresLayer.classList.toggle('is-live', state.alarmOn);
+    dom.slots.tank.classList.toggle('is-conducting', alertOn);
+    dom.wiresLayer.classList.toggle('is-live', alertOn);
     dom.benchColumn.classList.toggle('is-alarming', state.alarmOn);
+    dom.benchColumn.classList.toggle('is-low-alarming', state.lowAlarmOn);
   }
 
   function paintWater() {
@@ -843,9 +861,11 @@
     const pct = Math.round(state.water);
     if (state.sim.running) {
       if (state.alarmOn) return { text: '警报响起！', state: 'alarm' };
+      if (state.lowAlarmOn) return { text: `低水位告警 · ${pct}%`, state: 'low' };
       return { text: `水位上升中 ${pct}%`, state: 'testing' };
     }
     if (state.alarmOn) return { text: '警报响起！', state: 'alarm' };
+    if (state.lowAlarmOn) return { text: '低水位告警！', state: 'low' };
     if (!allPlaced()) {
       if (count === 0) return { text: '等待拼装', state: 'idle' };
       return { text: `已安装 ${count}/4 个元件`, state: 'assembling' };
@@ -912,12 +932,20 @@
     }
 
     if (state.completed) {
-      setStep(3, 'done', iconSVG('i-check'), '成功！水位到警戒线时自动报警');
+      setStep(3, 'done', iconSVG('i-check'), '成功！水位过低或过高都会告警');
     } else if (valid) {
       let text = '导线已连好，闭合开关再测试';
-      if (state.alarmOn) text = '警报器响了！';
-      else if (state.switchClosed) text = '准备就绪，调高水位或开始模拟';
-      setStep(3, 'current', '进行中', text);
+      let chip = '进行中';
+      if (state.alarmOn) {
+        text = '高水位警报响了！';
+        chip = '高水位';
+      } else if (state.lowAlarmOn) {
+        text = '请加水';
+        chip = '低水位';
+      } else if (state.switchClosed) {
+        text = `准备就绪，把水位升到 ${THRESHOLD}% 再测试`;
+      }
+      setStep(3, 'current', chip, text);
     } else {
       setStep(3, 'pending', '待测试', '电路接通后，用变化的水位来检验');
     }
@@ -931,7 +959,8 @@
 
   function getCoachMessage() {
     if (state.sim.running) {
-      if (state.alarmOn) return '泡沫球升到警戒线，检测器接通电路，警报器响啦！';
+      if (state.alarmOn) return '水位升到高水位警戒线，警报器响啦！';
+      if (state.lowAlarmOn) return '水位太低啦！低水位告警正在提醒我们加水，水位上升中…';
       return '水位正在上升，注意观察泡沫球和警报器…';
     }
     if (partDrag && partDrag.active) {
@@ -958,8 +987,9 @@
       return '导线还没有围成一个完整的圈。点一下导线可以拆掉重连。';
     }
     if (!state.switchClosed) return '导线连好啦！点一下实验台上的开关，让它闭合。';
-    if (state.alarmOn) return '泡沫球升到警戒线，检测器接通电路，警报器响啦！';
-    if (state.water > 0) return '继续调高水位，看看它到达警戒线时警报器会不会响。';
+    if (state.alarmOn) return '水位达到高水位警戒线，警报器响啦！';
+    if (state.lowAlarmOn) return `水位太低啦！低水位告警提醒我们加水，把水位升到 ${THRESHOLD}% 完成测试吧。`;
+    if (state.water > 0) return `继续调高水位，看看它到达 ${THRESHOLD}% 时警报器会不会响。`;
     return '准备就绪！拖动水位条，或点击“开始水位模拟”检验一下吧。';
   }
 
@@ -1268,15 +1298,15 @@
             </li>
             <li class="help-step">
               <span class="help-num">3</span>
-              <p><b>闭合开关并测试：</b>点一下实验台上的开关让它闭合，再拖动水位条或点“开始水位模拟”。水位到达 78% 时，泡沫球升到警戒线，检测器接通，看看警报器会不会响。</p>
+              <p><b>闭合开关并测试：</b>点一下实验台上的开关让它闭合，再拖动水位条或点“开始水位模拟”。水位降到 ${LOW_THRESHOLD}% 或更低会发出低水位告警；把水位升到 ${THRESHOLD}% 会发出高水位警报，并完成任务。</p>
             </li>
           </ol>
         </div>
         <div class="help-section">
           <h3>${iconSVG('i-bulb')}水位警报器是怎样工作的？</h3>
-          <p>水位上升时，泡沫球受到水的浮力跟着上升；泡沫球通过细线带动杠杆，让检测器的触点闭合。再闭合控制区的开关，电路就接通了，电流通过蜂鸣器，警报器就响起来。</p>
+          <p>水面上升或下降时，泡沫球受到水的浮力跟着升降，通过细线带动杠杆，让检测器的低水位或高水位触点闭合。再闭合控制区的开关，电路就接通了，电流通过蜂鸣器，警报器就提醒我们。</p>
           <p class="help-formula">电池 → 开关 → 浮球检测器 → 蜂鸣器 → 电池</p>
-          <p>水位低于警戒线时，浮球位置较低，检测器的触点没有闭合，电路是断开的，警报器就不会响。真实的材料包用杠杆和微动开关控制电路；这里把浮球检测和手动开关分成两个元件，方便观察电路。</p>
+          <p>水位在 ${LOW_THRESHOLD + 1}%–${THRESHOLD - 1}% 的安全范围内时，检测器触点没有闭合，电路是断开的，警报器就不会响。真实的星爱牛材料包主要演示高水位报警；本页扩展了低水位告警，并把浮球检测和手动开关分成两个元件，方便观察电路和浮力。</p>
         </div>
         <div class="help-section">
           <h3>${iconSVG('i-alert')}安全提醒</h3>
@@ -1294,11 +1324,11 @@
       <div class="modal-art result-art--success" aria-hidden="true">${successArtHTML()}</div>
       <p class="modal-kicker">MISSION COMPLETE · 拼装成功</p>
       <h2 class="modal-title" id="modalTitle">水位警报器响起来啦！</h2>
-      <p class="modal-lead">当水位到达 <strong>78%</strong> 的警戒线，泡沫球被浮力抬到警戒位置，检测器接通电路，电流沿着闭合回路通过蜂鸣器，警报就响起来了。</p>
+      <p class="modal-lead">当水位到达 <strong>${THRESHOLD}%</strong> 的高水位警戒线，泡沫球被浮力抬到警戒位置，检测器接通高水位触点，电流沿着闭合回路通过蜂鸣器，警报就响起来了。</p>
       <div class="formula-card" aria-label="电流路径">
         <span>电池</span><span class="arrow">→</span><span>开关</span><span class="arrow">→</span><span class="water-step">浮球检测器</span><span class="arrow">→</span><span>蜂鸣器</span><span class="arrow">→</span><span>电池</span>
       </div>
-      <p class="modal-note">想一想：如果把水位降到警戒线以下，或者断开开关，电路会发生什么变化？</p>
+      <p class="modal-note">想一想：如果把水位降到 <strong>${LOW_THRESHOLD}%</strong> 或更低，警报器会怎样提醒？把开关断开又会怎样？</p>
       <div class="modal-actions">
         <button class="btn btn-primary" type="button" data-modal-action="retest" data-autofocus>再测一次</button>
         <button class="btn btn-secondary" type="button" data-modal-action="observe">继续观察</button>
@@ -1391,12 +1421,16 @@
   }
 
   function syncAlarmState() {
-    const next = isAlarmActive();
-    if (next === state.alarmOn) return false;
-    state.alarmOn = next;
+    const nextAlarm = isAlarmActive();
+    const nextLow = isLowAlarmActive();
+    const prevMode = state.alarmOn ? 'high' : state.lowAlarmOn ? 'low' : null;
+    if (nextAlarm === state.alarmOn && nextLow === state.lowAlarmOn) return false;
+    state.alarmOn = nextAlarm;
+    state.lowAlarmOn = nextLow;
     syncAlarmVisuals();
-    if (next) sound.startAlarm();
-    else sound.stopAlarm();
+    const nextMode = nextAlarm ? 'high' : nextLow ? 'low' : null;
+    if (nextMode && nextMode !== prevMode) sound.startAlarm(3500, nextMode);
+    else if (!nextMode) sound.stopAlarm();
     return true;
   }
 
@@ -1410,6 +1444,7 @@
     paintWater();
     const alarmChanged = syncAlarmState();
     updateLiveStatus();
+    if (alarmChanged) updateSteps();
     if (!fromSim) updateControls();
     if (!fromSim || alarmChanged) updateCoach();
   }
@@ -1516,6 +1551,7 @@
     state.water = 0;
     state.completed = false;
     state.alarmOn = false;
+    state.lowAlarmOn = false;
     state.selectedPart = null;
     state.selectedTerminal = null;
     state.hoverTerminal = null;
@@ -2214,7 +2250,8 @@
       sound.stopAlarm();
     } else {
       sound.unlock();
-      if (state.alarmOn && !modalInfo.open) sound.startAlarm(1800);
+      const alertMode = state.alarmOn ? 'high' : state.lowAlarmOn ? 'low' : null;
+      if (alertMode && !modalInfo.open) sound.startAlarm(1800, alertMode);
       else sound.click();
     }
   }
