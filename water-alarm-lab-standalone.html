@@ -1,0 +1,7033 @@
+<!DOCTYPE html>
+<!-- 水位警报器 · 电路拼装实验室（单文件离线版，由 index.html / css/style.css / js/app.js 合并生成） -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3efe4">
+  <meta name="description" content="小学科学水位监控器模拟拼装实验室：在监控器拼装台上自由拖拽电池盒、开关、蜂鸣器和水位探头，连接导线，通过水位变化检验电路是否拼装成功。">
+  <title>水位监控器 · 电路拼装实验室</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2316949c%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230b5c68%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M32%2010c8%2011%2015%2018%2015%2027a15%2015%200%200%201-30%200c0-9%207-16%2015-27Z%22%20fill%3D%22%23f7fcfa%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M35%2021%2025%2035h7.5l-3.5%2012%2011.5-17h-7.5l3.5-9Z%22%20fill%3D%22%23e85f3b%22%2F%3E%0A%3C%2Fsvg%3E" type="image/svg+xml">
+  <style>
+/* ==========================================================================
+   水位监控器 · 电路拼装实验室
+   纯静态、零外部依赖的响应式互动实验页面
+   ========================================================================== */
+
+:root {
+  --paper: #f3efe4;
+  --card: #fffdf7;
+  --ink: #16313f;
+  --ink-soft: #405966;
+  --muted: #687a81;
+  --line: rgba(22, 49, 63, 0.12);
+  --teal: #0f7f88;
+  --teal-deep: #0b5f6a;
+  --teal-soft: #e2f4f2;
+  --cyan: #2aa9c4;
+  --coral: #e85f3b;
+  --coral-deep: #c74728;
+  --coral-soft: #fff0e9;
+  --sun: #ffc857;
+  --sun-soft: #fff4d7;
+  --green: #138567;
+  --green-soft: #e0f4ec;
+  --bench-1: #0f2c3a;
+  --bench-2: #0a2531;
+  --bench-3: #0d3339;
+  --shadow-sm: 0 2px 6px rgba(16, 42, 54, 0.08);
+  --shadow-md: 0 12px 28px rgba(16, 42, 54, 0.1);
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Noto Sans CJK SC", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  background:
+    radial-gradient(760px 460px at 6% -8%, rgba(31, 160, 155, 0.16), transparent 62%),
+    radial-gradient(640px 420px at 102% 0%, rgba(255, 183, 3, 0.15), transparent 62%),
+    radial-gradient(760px 520px at 50% 112%, rgba(232, 95, 59, 0.08), transparent 64%),
+    var(--paper);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body.modal-open {
+  overflow: hidden;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+p,
+h1,
+h2,
+h3,
+ol,
+ul {
+  margin-top: 0;
+}
+
+::selection {
+  background: rgba(255, 200, 87, 0.55);
+  color: var(--ink);
+}
+
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:focus-visible {
+  outline: 3px solid rgba(15, 127, 136, 0.4);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   顶栏
+   ========================================================================== */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 80;
+  background: rgba(243, 239, 228, 0.86);
+  border-bottom: 1px solid rgba(22, 49, 63, 0.08);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  max-width: 1520px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 9px 22px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  color: inherit;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  flex: none;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #16949c 0%, #0b5c68 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 7px 14px -5px rgba(11, 92, 104, 0.5);
+}
+
+.brand-mark svg {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.brand-text strong {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.brand-text span {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+}
+
+.grade-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  margin-right: 3px;
+  border-radius: 999px;
+  background: rgba(255, 244, 215, 0.8);
+  border: 1px solid rgba(196, 148, 31, 0.18);
+  color: #7a5b0a;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 253, 247, 0.8);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+}
+
+.icon-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.icon-btn:hover {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.icon-btn:active {
+  transform: translateY(1px);
+}
+
+.icon-btn--danger:hover {
+  color: var(--coral-deep);
+  border-color: rgba(232, 95, 59, 0.3);
+  background: var(--coral-soft);
+}
+
+.icon-btn .icon-sound-off {
+  display: none;
+}
+
+.icon-btn.is-off {
+  color: var(--coral-deep);
+  border-color: rgba(232, 95, 59, 0.25);
+  background: var(--coral-soft);
+}
+
+.icon-btn.is-off .icon-sound-on {
+  display: none;
+}
+
+.icon-btn.is-off .icon-sound-off {
+  display: block;
+}
+
+.is-simulating #helpBtn,
+.is-simulating #resetBtn {
+  opacity: 0.5;
+}
+
+.is-simulating .parts-grid {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.is-simulating .slot-remove {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.is-simulating .switch-toggle,
+.is-simulating .terminal {
+  pointer-events: none;
+}
+
+.is-simulating .terminal {
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   页面布局与通用面板
+   ========================================================================== */
+
+.page {
+  max-width: 1520px;
+  margin: 0 auto;
+  padding: 14px 22px 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr) 296px;
+  gap: 18px;
+  align-items: start;
+}
+
+.panel {
+  padding: 16px;
+  border-radius: 22px;
+  border: 1px solid rgba(22, 49, 63, 0.09);
+  background: linear-gradient(180deg, #fffdf8 0%, #fcf9f1 100%);
+  box-shadow: 0 10px 30px rgba(18, 45, 56, 0.06);
+}
+
+.panel-heading--row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--teal);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+/* ==========================================================================
+   左侧任务面板
+   ========================================================================== */
+
+.progress-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 5px 9px;
+  margin-bottom: 2px;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.progress-badge.is-complete {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.mission-card {
+  position: relative;
+  margin-top: 11px;
+  padding: 13px 13px 11px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #123d4a 0%, #0b5964 58%, #0e6971 100%);
+  color: #f3fbf9;
+  box-shadow: 0 14px 26px -12px rgba(11, 65, 76, 0.55);
+}
+
+.mission-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(130px 95px at 100% 0%, rgba(255, 209, 102, 0.24), transparent 70%);
+  pointer-events: none;
+}
+
+.mission-deco {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  pointer-events: none;
+}
+
+.mission-deco--one {
+  top: -55px;
+  right: -46px;
+  width: 138px;
+  height: 138px;
+}
+
+.mission-deco--two {
+  right: -16px;
+  bottom: -34px;
+  width: 80px;
+  height: 80px;
+}
+
+.mission-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-bottom: 8px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
+  color: #b9eff5;
+}
+
+.mission-icon .icon {
+  width: 21px;
+  height: 21px;
+}
+
+.mission-icon > span {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  background: var(--sun);
+  color: #4a3500;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+}
+
+.mission-icon > span .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.4;
+}
+
+.mission-card p {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.64;
+  letter-spacing: 0.01em;
+}
+
+.mission-card p strong {
+  color: #ffd166;
+  font-weight: 800;
+}
+
+.mission-meta {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.mission-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.1);
+  color: #dff6f5;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.mission-meta b {
+  color: #fff;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.meta-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.meta-dot--drop {
+  background: #8ee3f2;
+}
+
+.meta-dot--sun {
+  background: #ffd166;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: 9px;
+  align-items: start;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.step-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: #eef2ef;
+  color: #697b82;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.step-num .icon,
+.step-state .icon {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.7;
+}
+
+.step-copy strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.step-copy p {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.step-state {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 34px;
+  margin-top: 3px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: #eef2ef;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.step.is-current {
+  border-color: var(--line);
+  background: var(--card);
+  box-shadow: 0 4px 12px rgba(20, 50, 60, 0.06);
+}
+
+.step.is-current .step-num {
+  background: var(--ink);
+  color: #fff;
+}
+
+.step.is-current .step-state {
+  background: var(--sun-soft);
+  color: #805600;
+}
+
+.step.is-done .step-num {
+  background: var(--teal);
+  color: #fff;
+}
+
+.step.is-done .step-state {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.step.is-done .step-copy strong {
+  color: #26515a;
+}
+
+.step.is-pending {
+  opacity: 0.78;
+}
+
+.science-note {
+  margin-top: 10px;
+  padding: 10px 11px 9px;
+  border-radius: 16px;
+  border: 1px solid #f0ddb0;
+  background: #fff5dc;
+}
+
+.science-note-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  color: #6e4b00;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.mini-icon {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  flex: none;
+  border-radius: 9px;
+  background: #ffe5a3;
+  color: #8a5b00;
+}
+
+.mini-icon .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.science-note p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #6b5528;
+}
+
+.science-note .safety-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(138, 91, 0, 0.2);
+  color: #a44227;
+  font-weight: 600;
+}
+
+.safety-line .icon {
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+}
+
+/* ==========================================================================
+   中间实验台
+   ========================================================================== */
+
+.bench-column {
+  min-width: 0;
+}
+
+.bench-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  margin-bottom: 12px;
+}
+
+.bench-title {
+  min-width: 0;
+}
+
+.bench-title h1 {
+  margin: 3px 0 0;
+  font-size: clamp(20px, 1.75vw, 25px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.hide-mobile {
+  display: inline;
+}
+
+.live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  margin-bottom: 2px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 253, 247, 0.86);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(20, 48, 58, 0.05);
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: #9ba9ad;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.live-status[data-state="assembling"] .status-dot {
+  background: #3b9bb3;
+}
+
+.live-status[data-state="wiring"] {
+  border-color: #f2dfb2;
+  background: #fff7e2;
+  color: #7a5700;
+}
+
+.live-status[data-state="wiring"] .status-dot {
+  background: #e0a21c;
+}
+
+.live-status[data-state="ready"] {
+  border-color: #c9e9e4;
+  background: #edf9f7;
+  color: #0a6870;
+}
+
+.live-status[data-state="ready"] .status-dot {
+  background: var(--teal);
+}
+
+.live-status[data-state="paused"] {
+  background: #f3f2ed;
+  color: #5e6f75;
+}
+
+.live-status[data-state="paused"] .status-dot {
+  background: #8d9b9e;
+}
+
+.live-status[data-state="testing"] {
+  border-color: #c4e7f0;
+  background: #e9f7fb;
+  color: #0a6475;
+}
+
+.live-status[data-state="testing"] .status-dot {
+  background: #2ca6c4;
+  animation: statusPulse 0.8s ease-in-out infinite;
+}
+
+.live-status[data-state="alarm"] {
+  border-color: #f7c4b5;
+  background: #ffece5;
+  color: #a63a1e;
+}
+
+.live-status[data-state="alarm"] .status-dot {
+  background: var(--coral);
+  box-shadow: 0 0 0 4px rgba(232, 95, 59, 0.18);
+  animation: statusPulse 0.55s ease-in-out infinite;
+}
+
+/* 深色实验垫 */
+.bench {
+  position: relative;
+  width: 100%;
+  height: clamp(408px, calc(100vh - 340px), 572px);
+  overflow: hidden;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(100% 120% at 50% 0%, rgba(42, 155, 168, 0.24), transparent 55%),
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(155deg, var(--bench-1) 0%, var(--bench-2) 55%, var(--bench-3) 100%);
+  background-size: auto, 28px 28px, 28px 28px, auto;
+  box-shadow:
+    0 24px 44px -20px rgba(9, 36, 48, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  isolation: isolate;
+  transition: box-shadow 0.3s ease;
+}
+
+.bench-column.is-alarming .bench {
+  box-shadow:
+    0 0 0 1px rgba(255, 142, 95, 0.38),
+    0 26px 50px -20px rgba(9, 36, 48, 0.62),
+    inset 0 0 90px rgba(232, 95, 59, 0.11);
+}
+
+/* ==========================================================================
+   水位监控器整机：机壳、中央仪表屏、品牌铭牌与指示灯面板
+   ========================================================================== */
+
+.device-chassis {
+  position: absolute;
+  inset: 1.3%;
+  z-index: 0;
+  overflow: hidden;
+  border: 1.5px solid rgba(175, 236, 232, 0.22);
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(66, 175, 181, 0.22), transparent 56%),
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(155deg, #16424f 0%, #0f3340 52%, #104144 100%);
+  background-size: auto, 24px 24px, 24px 24px, auto;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -16px 34px rgba(0, 0, 0, 0.24),
+    0 14px 26px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
+}
+
+.device-chassis::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-radius: 18px;
+  pointer-events: none;
+}
+
+.chassis-screw {
+  position: absolute;
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #f2fbf8 0%, #b7cfca 30%, #5f7e84 62%, #253f47 100%);
+  box-shadow: 0 0 0 1px rgba(4, 22, 30, 0.55), inset 0 -1px 1px rgba(0, 0, 0, 0.45);
+  opacity: 0.82;
+}
+
+.chassis-screw::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  left: 1px;
+  height: 1px;
+  background: rgba(10, 36, 44, 0.62);
+  transform: rotate(35deg);
+}
+
+.chassis-screw--tl {
+  top: 1.7%;
+  left: 1.8%;
+}
+
+.chassis-screw--tr {
+  top: 1.7%;
+  right: 1.8%;
+}
+
+.chassis-screw--bl {
+  bottom: 1.7%;
+  left: 1.8%;
+}
+
+.chassis-screw--br {
+  right: 1.8%;
+  bottom: 1.7%;
+}
+
+/* 中央 LCD 仪表屏 */
+.monitor-display {
+  position: absolute;
+  top: 38%;
+  left: 39.5%;
+  z-index: 1;
+  width: 21%;
+  height: 24%;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  border-radius: 18px;
+  background: linear-gradient(155deg, #dcefe9 0%, #9fbfba 46%, #7fa3a1 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.75),
+    inset 0 -2px 3px rgba(8, 37, 45, 0.28),
+    0 8px 16px -6px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.monitor-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 5px 4px 4px;
+  overflow: hidden;
+  border: 1px solid rgba(164, 235, 239, 0.18);
+  border-radius: 13px;
+  background: linear-gradient(165deg, #0b2c37 0%, #061a22 55%, #0a2b31 100%);
+  box-shadow: inset 0 0 24px rgba(55, 190, 201, 0.1), inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  color: #9ed7da;
+  transition: background 0.3s ease, box-shadow 0.3s ease, color 0.3s ease;
+}
+
+.monitor-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.monitor-screen::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  left: -20%;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.12), transparent 75%);
+  pointer-events: none;
+}
+
+.monitor-screen > * {
+  position: relative;
+  z-index: 1;
+}
+
+.monitor-screen-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #9bc9cc;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.monitor-led {
+  display: block;
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border-radius: 50%;
+  background: #47666b;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.monitor-name {
+  line-height: 1;
+}
+
+.monitor-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 1px;
+  color: #9cc5c8;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+  transition: color 0.25s ease, text-shadow 0.25s ease;
+}
+
+.monitor-readout strong {
+  font-size: clamp(27px, 2.5vw, 36px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.monitor-readout span {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.8;
+}
+
+.monitor-meter {
+  position: relative;
+  width: 82%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.monitor-meter-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #49c6d7, #9cecf0);
+  transition: width 0.16s linear, background 0.25s ease;
+}
+
+.monitor-meter-mark {
+  position: absolute;
+  top: -2px;
+  left: 78%;
+  width: 2px;
+  height: calc(100% + 4px);
+  border-radius: 2px;
+  background: #ef6f4f;
+  box-shadow: 0 0 0 1px rgba(8, 28, 36, 0.35);
+  transform: translateX(-50%);
+}
+
+.monitor-status {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #8eb4b7;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.monitor-status-dot {
+  display: block;
+  width: 4px;
+  height: 4px;
+  flex: none;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.9;
+}
+
+.monitor-display[data-mode="ready"] .monitor-screen {
+  box-shadow: inset 0 0 24px rgba(55, 190, 201, 0.14), inset 0 2px 6px rgba(0, 0, 0, 0.55);
+}
+
+.monitor-display[data-mode="ready"] .monitor-led {
+  background: #7eeadf;
+  box-shadow: 0 0 7px rgba(126, 234, 223, 0.9);
+}
+
+.monitor-display[data-mode="ready"] .monitor-readout {
+  color: #8fe4e0;
+}
+
+.monitor-display[data-mode="ready"] .monitor-screen-head {
+  color: #b2dedd;
+}
+
+.monitor-display[data-mode="active"] .monitor-screen {
+  background: linear-gradient(165deg, #0a2f3b 0%, #06202a 55%, #093a3f 100%);
+  box-shadow:
+    inset 0 0 28px rgba(72, 206, 211, 0.18),
+    inset 0 2px 6px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(124, 231, 231, 0.22);
+}
+
+.monitor-display[data-mode="active"] .monitor-led {
+  background: #6af2d8;
+  box-shadow: 0 0 8px rgba(106, 242, 216, 0.95);
+  animation: monitorLedPulse 1.7s ease-in-out infinite;
+}
+
+.monitor-display[data-mode="active"] .monitor-readout {
+  color: #d8ffff;
+  text-shadow: 0 0 12px rgba(88, 224, 228, 0.55);
+}
+
+.monitor-display[data-mode="active"] .monitor-screen-head {
+  color: #bef0ef;
+}
+
+.monitor-display[data-mode="active"] .monitor-status {
+  color: #a1e7e4;
+}
+
+.monitor-display[data-mode="alarm"] {
+  border-color: rgba(255, 184, 150, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -2px 3px rgba(8, 37, 45, 0.28),
+    0 0 0 2px rgba(232, 95, 59, 0.28),
+    0 0 26px rgba(232, 95, 59, 0.38);
+}
+
+.monitor-display[data-mode="alarm"] .monitor-screen {
+  border-color: rgba(255, 164, 120, 0.36);
+  background: linear-gradient(165deg, #3f2018 0%, #2a130e 55%, #3b1a12 100%);
+  box-shadow: inset 0 0 28px rgba(255, 128, 78, 0.25), inset 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.monitor-display[data-mode="alarm"] .monitor-led {
+  background: #ff8a5e;
+  box-shadow: 0 0 9px rgba(255, 120, 80, 0.95);
+  animation: statusPulse 0.55s ease-in-out infinite;
+}
+
+.monitor-display[data-mode="alarm"] .monitor-readout {
+  color: #ffc083;
+  text-shadow: 0 0 12px rgba(255, 137, 86, 0.55);
+}
+
+.monitor-display[data-mode="alarm"] .monitor-screen-head {
+  color: #ffc3ad;
+}
+
+.monitor-display[data-mode="alarm"] .monitor-status {
+  color: #ffd4c4;
+}
+
+.monitor-display[data-mode="alarm"] .monitor-meter-fill {
+  background: linear-gradient(90deg, #ef7d58, #ffc06f);
+}
+
+/* 左侧品牌铭牌 */
+.device-brand {
+  position: absolute;
+  top: 41.5%;
+  left: 10%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 25%;
+  height: 17%;
+  color: #e9f8f6;
+  pointer-events: none;
+}
+
+.device-brand-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 1px solid rgba(201, 245, 240, 0.28);
+  border-radius: 13px;
+  background: linear-gradient(160deg, rgba(52, 140, 150, 0.55), rgba(13, 63, 75, 0.72));
+  color: #c5f0ed;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 5px 10px rgba(0, 0, 0, 0.25);
+}
+
+.device-brand-icon .icon {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.8;
+}
+
+.device-brand-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.device-brand-text strong {
+  color: #f2fbfa;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.device-brand-text small {
+  color: rgba(196, 232, 231, 0.68);
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+/* 右侧指示灯与扬声器格栅 */
+.device-controls {
+  position: absolute;
+  top: 41.5%;
+  right: 10%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 25%;
+  height: 17%;
+  color: #cde8e7;
+  pointer-events: none;
+}
+
+.device-leds {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+}
+
+.device-led {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  color: rgba(204, 235, 234, 0.7);
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+.device-led i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #30494f;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.device-controls[data-power="on"] .device-led--power i {
+  background: #5fe3af;
+  box-shadow: 0 0 8px rgba(95, 227, 175, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.device-controls[data-power="on"] .device-led--power {
+  color: rgba(191, 245, 226, 0.95);
+}
+
+.device-controls[data-signal="on"] .device-led--signal i {
+  background: #63dfea;
+  box-shadow: 0 0 8px rgba(99, 223, 234, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.device-controls[data-signal="on"] .device-led--signal {
+  color: rgba(191, 242, 248, 0.95);
+}
+
+.device-controls[data-alarm="on"] .device-led--alarm i {
+  background: #ff805a;
+  box-shadow: 0 0 10px rgba(255, 128, 90, 0.95), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  animation: statusPulse 0.55s ease-in-out infinite;
+}
+
+.device-controls[data-alarm="on"] .device-led--alarm {
+  color: rgba(255, 210, 192, 0.98);
+}
+
+.device-grille {
+  display: block;
+  width: 56px;
+  height: 18px;
+  border-radius: 6px;
+  background-image: radial-gradient(circle, rgba(215, 244, 242, 0.62) 1.15px, transparent 1.45px);
+  background-size: 7px 6px;
+  opacity: 0.62;
+  transition: opacity 0.2s ease;
+}
+
+.device-controls[data-alarm="on"] .device-grille {
+  opacity: 0.95;
+}
+
+.device-model {
+  color: rgba(196, 232, 231, 0.5);
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+@media (max-width: 1320px) and (min-width: 1181px) {
+  .device-brand-text small {
+    display: none;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1180px) {
+  .monitor-screen-head {
+    font-size: 10px;
+  }
+
+  .monitor-readout strong {
+    font-size: clamp(26px, 3.2vw, 34px);
+  }
+
+  .monitor-status {
+    font-size: 11px;
+  }
+}
+
+/* 四个安装区域 */
+.slot {
+  position: absolute;
+  z-index: 3;
+  border-radius: 22px;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.18s ease;
+}
+
+.slot[data-slot="battery"] {
+  top: 4%;
+  left: 5.5%;
+  width: 33.5%;
+  height: 33%;
+}
+
+.slot[data-slot="switch"] {
+  top: 4%;
+  left: 61%;
+  width: 33.5%;
+  height: 33%;
+}
+
+.slot[data-slot="tank"] {
+  top: 63%;
+  left: 5.5%;
+  width: 33.5%;
+  height: 33%;
+}
+
+.slot[data-slot="buzzer"] {
+  top: 63%;
+  left: 61%;
+  width: 33.5%;
+  height: 33%;
+}
+
+.slot.empty {
+  border: 1.5px dashed rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.slot-place {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 11px 12px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.slot-place:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 3px;
+}
+
+.slot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-height: 24px;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.slot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 999px;
+  background: #eef4f2;
+  color: #1d3d49;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.slot-no {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot.empty .slot-chip {
+  background: rgba(255, 255, 255, 0.13);
+  color: #eafafa;
+}
+
+.slot.empty .slot-no {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.slot-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 0;
+  color: rgba(237, 250, 250, 0.86);
+  text-align: center;
+}
+
+.slot-ghost-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.08);
+  color: #b7eeee;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.slot-ghost-icon .icon {
+  width: 23px;
+  height: 23px;
+  stroke-width: 1.8;
+}
+
+.slot-empty-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+}
+
+.slot-empty-text small {
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  opacity: 0.62;
+}
+
+.slot.filled {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 11px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: linear-gradient(180deg, #fffefa 0%, #fbf8ef 100%);
+  box-shadow:
+    0 14px 22px -10px rgba(0, 0, 0, 0.38),
+    inset 0 2px 0 rgba(255, 255, 255, 0.75);
+}
+
+.slot-stage {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+  margin-top: 2px;
+}
+
+.slot-remove {
+  position: relative;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  margin-right: -2px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(22, 49, 63, 0.1);
+  background: #f4f3ed;
+  color: #7a898e;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+}
+
+.slot-remove::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+
+.slot-remove .icon {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.5;
+}
+
+.slot-remove:hover {
+  border-color: #f4c9ba;
+  background: var(--coral-soft);
+  color: var(--coral-deep);
+  transform: rotate(90deg);
+}
+
+.slot-remove:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+/* 拖拽落点反馈 */
+.slot.drag-ok {
+  border-color: var(--sun);
+  background: rgba(255, 209, 102, 0.14);
+  box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.16), 0 0 28px rgba(255, 209, 102, 0.16);
+  transform: translateY(-2px);
+}
+
+.slot.drag-ok .slot-ghost-icon {
+  background: rgba(255, 209, 102, 0.2);
+  color: #ffe6ab;
+}
+
+.slot.drag-bad {
+  border-color: rgba(255, 138, 107, 0.8);
+  background: rgba(232, 95, 59, 0.1);
+}
+
+.slot.drag-blocked {
+  box-shadow: 0 0 0 3px rgba(255, 138, 107, 0.6);
+}
+
+.slot.shake {
+  animation: slotShake 0.36s ease;
+}
+
+@media (hover: hover) {
+  .slot.empty:hover {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.085);
+  }
+
+  .slot.empty:hover .slot-ghost-icon {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+
+.has-selected-part .slot.empty {
+  border-color: rgba(255, 209, 102, 0.58);
+  background: rgba(255, 209, 102, 0.065);
+}
+
+.has-selected-part .slot.empty .slot-ghost-icon {
+  animation: targetBob 1.3s ease-in-out infinite;
+}
+
+/* 安装在位后的报警高亮 */
+.slot[data-slot="tank"].is-alarming,
+.slot[data-slot="buzzer"].is-alarming {
+  animation: alarmCard 0.78s ease-in-out infinite alternate;
+}
+
+/* ==========================================================================
+   元件插图
+   ========================================================================== */
+
+.comp-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 0 2px 3px;
+}
+
+.art-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.comp-art svg {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+/* 电池盒 */
+.art-battery {
+  max-height: 100%;
+}
+
+/* 开关 */
+.switch-lever {
+  transform-box: view-box;
+  transform-origin: 50px 49px;
+  transform: rotate(-32deg);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.switch-toggle.is-closed .switch-lever {
+  transform: rotate(0deg);
+}
+
+.switch-led {
+  transition: fill 0.2s ease;
+}
+
+.switch-led-halo {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.switch-toggle.is-closed .switch-led {
+  fill: #ffd166;
+}
+
+.switch-toggle.is-closed .switch-led-halo {
+  opacity: 0.42;
+}
+
+.part-art .switch-lever {
+  transform: rotate(-32deg);
+}
+
+.switch-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.18s ease;
+}
+
+.switch-toggle:hover {
+  background: rgba(15, 127, 136, 0.06);
+}
+
+.switch-toggle:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.switch-toggle .art-svg {
+  flex: 1;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+}
+
+.switch-tag {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 3px;
+  margin-top: -4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef2f1;
+  color: #6c7c82;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.35;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.switch-tag .icon {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.5;
+}
+
+.switch-toggle.is-closed .switch-tag {
+  background: #dcf5e9;
+  color: #0e6c54;
+}
+
+/* 蜂鸣器 */
+.buzzer-waves {
+  opacity: 0.28;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.2s ease;
+}
+
+.part-art .buzzer-waves {
+  opacity: 0.45;
+}
+
+.slot.is-alarming .buzzer-waves {
+  opacity: 1;
+}
+
+.slot.is-alarming .buzzer-waves--left {
+  animation: waveLeft 0.48s ease-in-out infinite alternate;
+}
+
+.slot.is-alarming .buzzer-waves--right {
+  animation: waveRight 0.48s ease-in-out infinite alternate;
+}
+
+.slot.is-alarming .buzzer-body {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: buzzShake 0.11s linear infinite;
+}
+
+/* 水位探头（可互动水箱） */
+.tank-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  padding: 6px 0 5px;
+}
+
+.tank-wrap {
+  position: relative;
+  width: min(74%, 170px);
+  height: 100%;
+  max-height: 132px;
+  min-height: 64px;
+}
+
+.tank-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 7px 7px 16px 16px;
+  background: linear-gradient(180deg, #f6fdff 0%, #e8f8fc 100%);
+}
+
+.tank-water {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  height: 0%;
+  min-height: 0;
+  background: linear-gradient(180deg, #84ddf1 0%, #39a9d3 55%, #1c86bc 100%);
+  opacity: 0;
+  transition: height 0.16s ease, opacity 0.18s ease;
+}
+
+.tank-water.has-water {
+  opacity: 1;
+}
+
+.tank-water::after {
+  content: "";
+  position: absolute;
+  top: 10%;
+  left: 10%;
+  width: 22%;
+  height: 54%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.tank-surface {
+  position: absolute;
+  top: -3px;
+  right: -20%;
+  left: -20%;
+  height: 6px;
+  border-radius: 50%;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.95) 0 13px, rgba(161, 231, 248, 0.85) 13px 26px);
+  background-size: 26px 100%;
+  opacity: 0.95;
+  animation: surfaceMove 2.4s linear infinite;
+}
+
+.tank-bubble {
+  position: absolute;
+  bottom: 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tank-bubble--1 {
+  left: 28%;
+  width: 5px;
+  height: 5px;
+}
+
+.tank-bubble--2 {
+  left: 54%;
+  width: 4px;
+  height: 4px;
+  animation-delay: 0.45s !important;
+}
+
+.tank-bubble--3 {
+  left: 70%;
+  width: 6px;
+  height: 6px;
+  animation-delay: 0.85s !important;
+}
+
+.tank-target {
+  position: absolute;
+  right: 0;
+  bottom: 78%;
+  left: 0;
+  z-index: 5;
+  border-top: 2px dashed rgba(232, 95, 59, 0.92);
+  pointer-events: none;
+}
+
+.tank-target span {
+  position: absolute;
+  right: 2px;
+  bottom: 3px;
+  padding: 1px 3px;
+  border-radius: 5px;
+  background: rgba(255, 250, 246, 0.88);
+  color: #c9482a;
+  font-size: 8.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.tank-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 3px solid #153443;
+  border-radius: 7px 7px 16px 16px;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45);
+}
+
+.tank-glass::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  width: 5px;
+  height: 32%;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.tank-probe {
+  position: absolute;
+  top: -9px;
+  bottom: 78%;
+  z-index: 4;
+  width: 9px;
+  border: 2px solid #153443;
+  border-radius: 5px 5px 8px 8px;
+  background: linear-gradient(90deg, #f2f6f7 0%, #c3d1d5 45%, #92a9b0 58%, #e2eaec 100%);
+  transition: box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.tank-probe--a {
+  left: 25%;
+}
+
+.tank-probe--b {
+  left: 55%;
+}
+
+.slot.is-conducting .tank-probe {
+  background: linear-gradient(90deg, #fff7df 0%, #ffd978 45%, #f0b448 60%, #fff3cf 100%);
+  box-shadow: 0 0 0 3px rgba(255, 209, 102, 0.4), 0 0 12px rgba(255, 209, 102, 0.75);
+}
+
+.slot.is-alarming .tank-bubble {
+  animation: bubbleRise 1.5s ease-in infinite;
+}
+
+.slot.is-alarming .tank-bubble--2 {
+  animation-delay: 0.45s;
+}
+
+.slot.is-alarming .tank-bubble--3 {
+  animation-delay: 0.85s;
+}
+
+.slot.is-alarming .tank-water {
+  background: linear-gradient(180deg, #f7c57e 0%, #e88e58 55%, #c9624e 100%);
+}
+
+.slot.is-alarming .tank-target span {
+  background: #fff4ec;
+  color: #b23c21;
+}
+
+.slot.is-alarming .tank-glass {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.45), 0 0 0 3px rgba(255, 209, 102, 0.45);
+}
+
+/* ==========================================================================
+   接线柱与导线
+   ========================================================================== */
+
+.terminal {
+  --tx: 0;
+  --term-color: #0d8ea5;
+  --term-ring: rgba(13, 142, 165, 0.25);
+  position: absolute;
+  top: 50%;
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2.5px solid #fffdf7;
+  border-radius: 50%;
+  background: var(--term-color);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  box-shadow: 0 0 0 2px var(--term-color), 0 4px 8px rgba(0, 0, 0, 0.24);
+  transform: translate(var(--tx), -50%) scale(var(--ts, 1));
+  transition: transform 0.15s ease, box-shadow 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.terminal::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+
+.terminal > span {
+  pointer-events: none;
+  line-height: 1;
+  margin-top: -1px;
+}
+
+.terminal--left {
+  left: 0;
+  --tx: -50%;
+}
+
+.terminal--right {
+  right: 0;
+  --tx: 50%;
+}
+
+.terminal[data-terminal^="battery:0"] {
+  --term-color: #e85836;
+}
+
+.terminal[data-terminal^="battery:1"] {
+  --term-color: #233d49;
+}
+
+.terminal[data-terminal^="switch:"] {
+  --term-color: #d08a10;
+  color: #2b1e00;
+}
+
+.terminal[data-terminal^="buzzer:"] {
+  --term-color: #6a58c9;
+}
+
+.terminal[data-terminal^="tank:"] {
+  --term-color: #0c8a9e;
+}
+
+.terminal:hover {
+  --ts: 1.12;
+}
+
+.terminal.is-connected {
+  box-shadow: 0 0 0 3px #8de3c3, 0 0 0 5px rgba(141, 227, 195, 0.24), 0 4px 8px rgba(0, 0, 0, 0.24);
+}
+
+.terminal.is-selected,
+.terminal.is-wire-start {
+  --ts: 1.16;
+  z-index: 8;
+  box-shadow: 0 0 0 4px var(--sun), 0 0 0 8px rgba(255, 209, 102, 0.24), 0 5px 10px rgba(0, 0, 0, 0.24);
+  animation: terminalPulse 1s ease-in-out infinite;
+}
+
+.terminal.is-wire-target {
+  --ts: 1.18;
+  z-index: 9;
+  box-shadow: 0 0 0 4px var(--sun), 0 0 0 9px rgba(255, 209, 102, 0.28), 0 0 20px rgba(255, 209, 102, 0.55);
+}
+
+.wires-layer,
+.wire-preview-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.wires-layer {
+  z-index: 2;
+}
+
+.wire-preview-layer {
+  z-index: 9;
+}
+
+.wire-shadow {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.38);
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+.wire-base {
+  fill: none;
+  stroke: #f8feff;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  transition: stroke 0.25s ease;
+}
+
+.wire-flow {
+  fill: none;
+  stroke: var(--sun);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-dasharray: 2 16;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.wire-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 24;
+  stroke-linecap: round;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.wire-hit:hover {
+  stroke: rgba(255, 209, 102, 0.14);
+}
+
+.wires-layer.is-live .wire-base {
+  stroke: #fff5db;
+}
+
+.wires-layer.is-live .wire-flow {
+  opacity: 1;
+  animation: currentFlow 0.75s linear infinite;
+}
+
+.preview-path {
+  fill: none;
+  stroke: var(--sun);
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-dasharray: 7 8;
+  animation: previewDash 0.7s linear infinite;
+}
+
+.preview-dot {
+  fill: var(--sun);
+  stroke: rgba(11, 37, 49, 0.5);
+  stroke-width: 2;
+}
+
+/* ==========================================================================
+   水位控制区
+   ========================================================================== */
+
+.control-dock {
+  margin-top: 12px;
+  padding: 14px 16px 15px;
+  border-radius: 22px;
+  border: 1px solid rgba(22, 49, 63, 0.09);
+  background: var(--card);
+  box-shadow: 0 10px 24px rgba(18, 45, 56, 0.07);
+}
+
+.coach-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-bottom: 11px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed rgba(22, 49, 63, 0.11);
+}
+
+.coach-icon {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: -1px;
+  border-radius: 8px;
+  background: var(--sun-soft);
+  color: #a06b00;
+}
+
+.coach-icon .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.coach-row p {
+  min-height: 20px;
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.control-main {
+  display: flex;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.water-control {
+  flex: 1;
+  min-width: 0;
+}
+
+.water-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.water-label {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.water-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  color: var(--teal-deep);
+  line-height: 1;
+}
+
+.water-value strong {
+  min-width: 1.5ch;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  transition: color 0.2s ease;
+}
+
+.water-value span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.water-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid #f6d2c6;
+  background: #fff0e9;
+  color: #b4472a;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.water-target .icon {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2.1;
+}
+
+.bench-column.is-alarming .water-value strong {
+  color: var(--coral);
+}
+
+.slider-wrap {
+  position: relative;
+}
+
+.slider-mark {
+  position: absolute;
+  top: 50%;
+  z-index: 0;
+  width: 2px;
+  height: 19px;
+  border-radius: 2px;
+  background: var(--coral);
+  box-shadow: 0 0 0 2px rgba(255, 253, 247, 0.75);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.slider-mark::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--coral);
+  transform: translateX(-50%);
+}
+
+.range {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 34px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  --fill: 0%;
+  touch-action: pan-y;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6fd2e5 0%, #168fb2 var(--fill), #dfe8e5 var(--fill), #dfe8e5 100%);
+  box-shadow: inset 0 1px 2px rgba(12, 48, 60, 0.12);
+}
+
+.range::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  margin-top: -8.5px;
+  border: 4px solid var(--teal);
+  border-radius: 50%;
+  background: #fffdf7;
+  box-shadow: 0 3px 8px rgba(11, 65, 76, 0.25);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.range:hover::-webkit-slider-thumb {
+  transform: scale(1.06);
+}
+
+.range:focus-visible {
+  outline: none;
+}
+
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px rgba(15, 127, 136, 0.2), 0 3px 8px rgba(11, 65, 76, 0.25);
+}
+
+.range::-moz-range-track {
+  height: 9px;
+  border-radius: 999px;
+  background: #dfe8e5;
+}
+
+.range::-moz-range-progress {
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6fd2e5, #168fb2);
+}
+
+.range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 4px solid var(--teal);
+  border-radius: 50%;
+  background: #fffdf7;
+  box-shadow: 0 3px 8px rgba(11, 65, 76, 0.25);
+}
+
+.range:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.control-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 46px;
+  padding: 0 20px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+}
+
+.btn .icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(15, 127, 136, 0.35);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.btn-primary {
+  padding-bottom: 2px;
+  background: linear-gradient(180deg, #f1754f 0%, #e35734 100%);
+  color: #fffaf5;
+  box-shadow: 0 5px 0 #b83d20, 0 10px 18px -6px rgba(190, 63, 30, 0.45);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #f6825d 0%, #e75c38 100%);
+}
+
+.btn-primary:active:not(:disabled) {
+  box-shadow: 0 2px 0 #b83d20, 0 5px 10px -4px rgba(190, 63, 30, 0.4);
+  transform: translateY(3px);
+}
+
+.btn-primary.is-running {
+  background: linear-gradient(180deg, #1597a0, #0c7a84);
+  box-shadow: 0 5px 0 #07565f, 0 10px 18px -6px rgba(7, 86, 95, 0.4);
+}
+
+.btn-icon-loading {
+  display: none;
+}
+
+.is-running .btn-icon-play {
+  display: none;
+}
+
+.is-running .btn-icon-loading {
+  display: block;
+  animation: dropBob 0.75s ease-in-out infinite alternate;
+}
+
+.btn-secondary {
+  background: #fffdf7;
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: 0 2px 0 rgba(22, 49, 63, 0.08);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: rgba(22, 49, 63, 0.22);
+  background: #f7f4ec;
+}
+
+.btn-secondary:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+.btn-teal {
+  padding-bottom: 2px;
+  background: linear-gradient(180deg, #1597a0, #0c7a84);
+  color: #fffaf5;
+  box-shadow: 0 5px 0 #07565f, 0 10px 18px -6px rgba(7, 86, 95, 0.38);
+}
+
+.btn-teal:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.btn-teal:active:not(:disabled) {
+  box-shadow: 0 2px 0 #07565f;
+  transform: translateY(3px);
+}
+
+.btn-square {
+  width: 46px;
+  padding: 0;
+  border-color: var(--line);
+  background: #fffdf7;
+  color: var(--ink-soft);
+  box-shadow: 0 2px 0 rgba(22, 49, 63, 0.08);
+}
+
+.btn-square:hover:not(:disabled) {
+  border-color: #a9d6d3;
+  background: #f4fbfa;
+  color: var(--teal-deep);
+}
+
+.btn-square:active:not(:disabled) {
+  box-shadow: none;
+  transform: translateY(2px);
+}
+
+/* ==========================================================================
+   右侧零件盒
+   ========================================================================== */
+
+.parts-panel {
+  padding-bottom: 14px;
+}
+
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #f1f4ef;
+  color: #65767b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.drag-tip {
+  display: inline-flex;
+  flex: none;
+  margin-bottom: 2px;
+  padding: 4px 8px;
+  border: 1px solid rgba(22, 49, 63, 0.06);
+  border-radius: 999px;
+  background: #f5f5ef;
+  color: #718388;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.tip-mobile {
+  display: none;
+}
+
+.parts-lead {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+
+.parts-lead strong {
+  color: #b2482b;
+  font-weight: 800;
+}
+
+.parts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.part-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  min-height: 108px;
+  padding: 9px 8px 8px;
+  border: 1.5px solid rgba(22, 49, 63, 0.11);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffefa 0%, #fbf8f0 100%);
+  color: var(--ink);
+  font-family: inherit;
+  text-align: center;
+  cursor: grab;
+  box-shadow: 0 2px 0 rgba(22, 49, 63, 0.06);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  touch-action: pan-x;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+}
+
+.part-card:hover:not(:disabled) {
+  border-color: rgba(15, 127, 136, 0.35);
+  box-shadow: 0 8px 16px -8px rgba(17, 65, 76, 0.28), 0 2px 0 rgba(22, 49, 63, 0.05);
+  transform: translateY(-2px);
+}
+
+.part-card:active:not(:disabled) {
+  cursor: grabbing;
+}
+
+.part-card:focus-visible {
+  outline: 3px solid rgba(15, 127, 136, 0.35);
+  outline-offset: 2px;
+}
+
+.part-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 51px;
+  pointer-events: none;
+}
+
+.part-art .art-svg {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transition: transform 0.2s ease;
+}
+
+.part-card:hover:not(:disabled) .part-art .art-svg {
+  transform: scale(1.04) rotate(-2deg);
+}
+
+.part-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-top: 2px;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.part-info strong {
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.part-info small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.part-mark {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  opacity: 0;
+  box-shadow: 0 3px 6px rgba(11, 65, 76, 0.25);
+  transform: scale(0.6);
+  transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.part-mark .icon {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.6;
+}
+
+.part-card.is-selected {
+  border-color: var(--teal);
+  background: linear-gradient(180deg, #f4fcfb, #eaf8f6);
+  box-shadow: 0 0 0 3px rgba(15, 127, 136, 0.14), 0 8px 16px -8px rgba(17, 65, 76, 0.22);
+}
+
+.part-card.is-selected .part-mark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.part-used-tag {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: none;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-5deg);
+  box-shadow: 0 4px 10px rgba(6, 24, 33, 0.25);
+}
+
+.part-card.is-used {
+  opacity: 0.52;
+  filter: grayscale(0.55);
+  cursor: default;
+  box-shadow: none;
+}
+
+.part-card.is-used .part-mark {
+  display: none;
+}
+
+.part-card.is-used .part-used-tag {
+  display: block;
+}
+
+.part-card.is-dragging-source {
+  opacity: 0.3;
+}
+
+.parts-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(22, 49, 63, 0.11);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.55;
+}
+
+.parts-foot .icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  margin-top: 1px;
+  color: #a67400;
+}
+
+/* 拖拽时的浮动幽灵卡片 */
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 108px;
+  padding: 9px 8px 8px;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 17px;
+  background: linear-gradient(180deg, #fffefa, #fbf6ea);
+  color: var(--ink);
+  pointer-events: none;
+  box-shadow: 0 18px 32px -8px rgba(3, 20, 29, 0.5), 0 0 0 2px rgba(255, 209, 102, 0.3);
+  transform: translate(-50%, -50%) scale(1.04) rotate(-2deg);
+  will-change: transform, left, top;
+  transition: box-shadow 0.15s ease;
+}
+
+.drag-ghost.is-touch {
+  transform: translate(-50%, calc(-100% - 14px)) scale(1.02) rotate(-2deg);
+}
+
+.drag-ghost.is-ok {
+  box-shadow: 0 18px 32px -8px rgba(3, 20, 29, 0.5), 0 0 0 3px var(--sun), 0 0 28px rgba(255, 209, 102, 0.42);
+}
+
+.drag-ghost.is-bad {
+  box-shadow: 0 18px 32px -8px rgba(3, 20, 29, 0.5), 0 0 0 3px #ff8b6b, 0 0 24px rgba(232, 95, 59, 0.3);
+}
+
+.drag-ghost .drag-ghost-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 46px;
+}
+
+.drag-ghost .drag-ghost-art .art-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.drag-ghost strong {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+body.is-dragging,
+body.is-dragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* ==========================================================================
+   页脚
+   ========================================================================== */
+
+.page-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 0 14px;
+  color: #7b898d;
+  font-size: 11px;
+  text-align: center;
+}
+
+.foot-divider {
+  opacity: 0.5;
+}
+
+/* ==========================================================================
+   轻提示
+   ========================================================================== */
+
+.toast {
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(92vw, 560px);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #f8fbf9;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  box-shadow: 0 12px 28px -8px rgba(5, 24, 33, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -10px);
+  transition: opacity 0.2s ease, transform 0.22s ease;
+}
+
+.toast.is-show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (min-width: 1280px) {
+  .toast {
+    top: 13px;
+  }
+}
+
+.toast[data-type="success"] {
+  background: #0f6d57;
+}
+
+.toast[data-type="warn"] {
+  background: #7c5205;
+}
+
+.toast[data-type="error"] {
+  background: #8f311d;
+}
+
+.toast-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--sun);
+}
+
+.toast-icon .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.toast[data-type="success"] .toast-icon {
+  color: #b9f5dd;
+}
+
+.toast-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   彩纸
+   ========================================================================== */
+
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -24px;
+  left: var(--x);
+  width: var(--w);
+  height: var(--h);
+  border-radius: var(--radius, 2px);
+  background: var(--color);
+  opacity: 0.95;
+  animation: confettiFall var(--dur) cubic-bezier(0.16, 0.62, 0.5, 1) var(--delay) forwards;
+  will-change: transform;
+}
+
+/* ==========================================================================
+   弹窗
+   ========================================================================== */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 24, 33, 0.56);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.modal-card {
+  position: relative;
+  width: min(460px, calc(100vw - 28px));
+  max-height: calc(100dvh - 32px);
+  padding: 26px 24px 22px;
+  overflow-y: auto;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: 0 30px 80px rgba(5, 25, 35, 0.35);
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.18s ease;
+}
+
+.modal-card--wide {
+  width: min(580px, calc(100vw - 28px));
+}
+
+.modal.is-open .modal-card {
+  opacity: 1;
+  transform: none;
+}
+
+.modal-card:focus {
+  outline: none;
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: #f3f1ea;
+  color: #728287;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.modal-close .icon {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.2;
+}
+
+.modal-close:hover {
+  background: var(--coral-soft);
+  color: var(--coral-deep);
+  transform: rotate(90deg);
+}
+
+.modal-art {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.modal-art svg {
+  display: block;
+  width: 132px;
+  height: auto;
+  overflow: visible;
+}
+
+.modal-kicker {
+  margin: 0 0 6px;
+  color: var(--teal);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.modal-kicker--danger {
+  color: var(--coral-deep);
+}
+
+.modal-title {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.modal-lead {
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  line-height: 1.75;
+  text-align: center;
+}
+
+.modal-lead strong {
+  color: var(--coral-deep);
+  font-weight: 800;
+}
+
+.modal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.diag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: #f0f4f3;
+  color: #4c6069;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.diag-chip .icon {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.3;
+}
+
+.diag-chip.is-ok {
+  border-color: rgba(19, 133, 103, 0.15);
+  background: var(--green-soft);
+  color: #0f6d55;
+}
+
+.diag-chip.is-bad {
+  border-color: rgba(232, 95, 59, 0.15);
+  background: var(--coral-soft);
+  color: #b9492c;
+}
+
+.tips-box {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0 0 16px;
+  padding: 13px 14px;
+  border: 1px solid rgba(22, 49, 63, 0.07);
+  border-radius: 16px;
+  background: #f7f5ee;
+}
+
+.tips-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 1px;
+  color: var(--teal-deep);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.tips-label .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.tip-item {
+  display: flex;
+  gap: 9px;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.tip-bullet {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--sun-soft);
+  color: #8a5b00;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.formula-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 4px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(15, 127, 136, 0.15);
+  border-radius: 14px;
+  background: #f1f9f8;
+  color: #165562;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.formula-card .arrow {
+  color: #7ea4aa;
+  font-weight: 400;
+}
+
+.formula-card .water-step {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #bfeefa;
+  color: #0b5e77;
+}
+
+.modal-note {
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--sun-soft);
+  color: #6f5520;
+  font-size: 12px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.modal-actions .btn {
+  flex: 1 1 130px;
+  max-width: 230px;
+  min-width: 0;
+}
+
+/* 结果弹窗插图 */
+.result-art svg {
+  width: 142px;
+}
+
+.result-art--success .result-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: resultWave 0.55s ease-in-out infinite alternate;
+}
+
+.result-art--success .result-waves-right {
+  animation-delay: 0.14s;
+}
+
+.result-art--fail {
+  animation: resultBob 2.2s ease-in-out infinite alternate;
+}
+
+/* 帮助内容 */
+.modal-art--small {
+  margin-bottom: 8px;
+}
+
+.help-badge {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 21px;
+  background: var(--teal-soft);
+  color: var(--teal);
+  transform: rotate(-4deg);
+}
+
+.help-badge--warn {
+  background: var(--coral-soft);
+  color: var(--coral-deep);
+}
+
+.help-badge .icon {
+  width: 32px;
+  height: 32px;
+}
+
+.help-content {
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.help-section + .help-section {
+  margin-top: 16px;
+}
+
+.help-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.help-section h3 .icon {
+  width: 17px;
+  height: 17px;
+  color: var(--teal);
+}
+
+.help-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.help-step {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+
+.help-num {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.help-step p {
+  margin: 0;
+}
+
+.help-step b {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.help-section p {
+  margin: 0 0 6px;
+}
+
+.help-section p:last-child {
+  margin-bottom: 0;
+}
+
+.help-formula {
+  margin-top: 9px !important;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #f1f9f8;
+  color: #165562;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.help-callout {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #f6d2c6;
+  border-radius: 13px;
+  background: var(--coral-soft);
+  color: #9a3d22;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.help-callout .icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+}
+
+/* ==========================================================================
+   动画
+   ========================================================================== */
+
+@keyframes statusPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.6; }
+}
+
+@keyframes monitorLedPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.18); opacity: 0.55; }
+}
+
+@keyframes targetBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes slotShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+
+@keyframes alarmCard {
+  from {
+    box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.34), 0 14px 22px -10px rgba(0, 0, 0, 0.38);
+  }
+  to {
+    box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.64), 0 0 30px rgba(255, 177, 64, 0.5), 0 14px 22px -10px rgba(0, 0, 0, 0.38);
+  }
+}
+
+@keyframes waveLeft {
+  from { transform: translateX(0); opacity: 0.58; }
+  to { transform: translateX(-3px); opacity: 1; }
+}
+
+@keyframes waveRight {
+  from { transform: translateX(0); opacity: 0.58; }
+  to { transform: translateX(3px); opacity: 1; }
+}
+
+@keyframes buzzShake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(1.2px, -0.5px) rotate(-1deg); }
+  50% { transform: translate(0, 0.6px) rotate(0.8deg); }
+  75% { transform: translate(-1.2px, -0.3px) rotate(-0.7deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes surfaceMove {
+  from { background-position: 0 0; }
+  to { background-position: 26px 0; }
+}
+
+@keyframes bubbleRise {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  20% { opacity: 0.85; }
+  100% { opacity: 0; transform: translateY(-42px) scale(1.1); }
+}
+
+@keyframes currentFlow {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -18; }
+}
+
+@keyframes previewDash {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -30; }
+}
+
+@keyframes terminalPulse {
+  0%, 100% { box-shadow: 0 0 0 4px var(--sun), 0 0 0 8px rgba(255, 209, 102, 0.22), 0 5px 10px rgba(0, 0, 0, 0.24); }
+  50% { box-shadow: 0 0 0 4px var(--sun), 0 0 0 12px rgba(255, 209, 102, 0.08), 0 5px 10px rgba(0, 0, 0, 0.24); }
+}
+
+@keyframes dropBob {
+  from { transform: translateY(0); }
+  to { transform: translateY(-3px); }
+}
+
+@keyframes resultWave {
+  from { transform: scale(0.92); opacity: 0.6; }
+  to { transform: scale(1.04); opacity: 1; }
+}
+
+@keyframes resultBob {
+  from { transform: translateY(0) rotate(-1deg); }
+  to { transform: translateY(-5px) rotate(1deg); }
+}
+
+@keyframes confettiFall {
+  0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+  100% { opacity: 0.9; transform: translate3d(var(--drift), calc(100vh + 80px), 0) rotate(var(--spin)); }
+}
+
+/* ==========================================================================
+   响应式：平板以下改为单列
+   ========================================================================== */
+
+@media (max-width: 1340px) {
+  .grade-tag {
+    display: none;
+  }
+}
+
+@media (min-width: 1181px) and (max-height: 800px) {
+  .page-foot {
+    display: none;
+  }
+}
+
+@media (max-width: 1180px) {
+  .layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 16px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .bench-column {
+    display: contents;
+  }
+
+  .bench-heading {
+    order: 1;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  .bench {
+    order: 2;
+    min-width: 0;
+    height: clamp(400px, min(58vw, 52vh), 560px);
+  }
+
+  .parts-panel {
+    order: 3;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .guide-panel {
+    order: 5;
+    min-width: 0;
+  }
+
+  .control-dock {
+    order: 4;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .parts-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .part-card {
+    min-height: 114px;
+  }
+
+  .part-art {
+    height: 55px;
+  }
+
+  .bench-title h1 {
+    font-size: clamp(21px, 2.6vw, 25px);
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1180px) {
+  .guide-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .guide-panel .panel-heading {
+    grid-column: 1 / -1;
+  }
+
+  .guide-panel .mission-card {
+    grid-column: 1;
+  }
+
+  .guide-panel .science-note {
+    grid-column: 1;
+  }
+
+  .guide-panel .steps {
+    grid-row: 2 / span 2;
+    grid-column: 2;
+    margin-top: 14px;
+  }
+
+  .guide-panel .step {
+    padding: 11px 9px;
+  }
+}
+
+/* ==========================================================================
+   响应式：手机
+   ========================================================================== */
+
+@media (max-width: 760px) {
+  .topbar-inner {
+    gap: 8px;
+    min-height: 56px;
+    padding: 8px 12px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .brand-mark svg {
+    width: 27px;
+    height: 27px;
+  }
+
+  .brand-text strong {
+    font-size: 16px;
+  }
+
+  .brand-text span {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+  }
+
+  .top-actions {
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+  }
+
+  .icon-btn .icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .btn-label {
+    display: none;
+  }
+
+  .page {
+    padding: 10px 12px 0;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .bench-column {
+    display: contents;
+  }
+
+  .bench-heading {
+    order: 1;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  .bench {
+    order: 2;
+    min-width: 0;
+  }
+
+  .parts-panel {
+    order: 3;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .control-dock {
+    order: 4;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  .guide-panel {
+    order: 5;
+    min-width: 0;
+  }
+
+  .bench-heading {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    min-height: 0;
+  }
+
+  .bench-title h1 {
+    margin-top: 2px;
+    font-size: 17.5px;
+  }
+
+  .hide-mobile {
+    display: none;
+  }
+
+  .eyebrow {
+    margin-bottom: 2px;
+    font-size: 8.5px;
+    letter-spacing: 0.13em;
+  }
+
+  .live-status {
+    gap: 5px;
+    margin-bottom: 0;
+    padding: 5px 9px;
+    font-size: 10.5px;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+  }
+
+  .bench {
+    height: clamp(390px, 106vw, 465px);
+    border-radius: 22px;
+  }
+
+  .device-chassis {
+    inset: 1.2%;
+    border-radius: 19px;
+  }
+
+  .device-chassis::before {
+    inset: 5px;
+    border-radius: 14px;
+  }
+
+  .chassis-screw {
+    width: 6px;
+    height: 6px;
+  }
+
+  .monitor-display {
+    padding: 3px;
+    border-radius: 14px;
+  }
+
+  .monitor-screen {
+    gap: 2px;
+    padding: 4px 2px 3px;
+    border-radius: 10px;
+  }
+
+  .monitor-screen-head {
+    gap: 3px;
+    font-size: clamp(7.5px, 2.2vw, 9.5px);
+    letter-spacing: 0.04em;
+  }
+
+  .monitor-led {
+    width: 4px;
+    height: 4px;
+  }
+
+  .monitor-readout strong {
+    font-size: clamp(20px, 6vw, 26px);
+  }
+
+  .monitor-readout span {
+    font-size: 9px;
+  }
+
+  .monitor-meter {
+    width: 86%;
+    height: 4px;
+  }
+
+  .monitor-status {
+    gap: 3px;
+    font-size: clamp(8px, 2.4vw, 10px);
+  }
+
+  .device-brand {
+    left: 9%;
+    gap: 4px;
+    width: 26%;
+  }
+
+  .device-brand-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+  }
+
+  .device-brand-icon .icon {
+    width: 15px;
+    height: 15px;
+  }
+
+  .device-brand-text {
+    gap: 0;
+  }
+
+  .device-brand-text strong {
+    font-size: clamp(9.5px, 2.7vw, 11.5px);
+    letter-spacing: 0;
+  }
+
+  .device-brand-text small {
+    display: none;
+  }
+
+  .device-controls {
+    right: 9%;
+    gap: 3px;
+    width: 26%;
+  }
+
+  .device-leds {
+    gap: 5px;
+  }
+
+  .device-led {
+    gap: 2px;
+  }
+
+  .device-led b {
+    display: none;
+  }
+
+  .device-led i {
+    width: 7px;
+    height: 7px;
+  }
+
+  .device-grille {
+    width: 32px;
+    height: 13px;
+    background-size: 5px 5px;
+    opacity: 0.58;
+  }
+
+  .device-model {
+    display: none;
+  }
+
+  .slot {
+    border-radius: 17px;
+  }
+
+  .slot-place {
+    padding: 8px 8px;
+  }
+
+  .slot.filled {
+    padding: 8px 8px 7px;
+  }
+
+  .slot-head {
+    min-height: 22px;
+  }
+
+  .slot-chip {
+    gap: 4px;
+    padding: 3px 6px 3px 3px;
+    font-size: 10px;
+  }
+
+  .slot-no {
+    width: 16px;
+    height: 16px;
+    font-size: 8px;
+  }
+
+  .slot-empty {
+    gap: 3px;
+  }
+
+  .slot-ghost-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .slot-ghost-icon .icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .slot-empty-text {
+    font-size: 11px;
+    letter-spacing: 0.01em;
+  }
+
+  .slot-empty-text small {
+    font-size: 9.5px;
+  }
+
+  .slot-remove {
+    width: 26px;
+    height: 26px;
+    margin: -2px -2px 0 0;
+  }
+
+  .slot-remove::before {
+    inset: -8px;
+  }
+
+  .slot-stage {
+    margin-top: 1px;
+  }
+
+  .switch-toggle .art-svg {
+    max-height: 82%;
+  }
+
+  .switch-tag {
+    margin-top: -4px;
+    padding: 1px 6px;
+    font-size: 9px;
+  }
+
+  .tank-visual {
+    padding: 3px 0 3px;
+  }
+
+  .tank-wrap {
+    width: 76%;
+    max-height: 92px;
+    min-height: 58px;
+  }
+
+  .tank-glass {
+    border-width: 2.5px;
+    border-radius: 6px 6px 14px 14px;
+  }
+
+  .tank-clip {
+    border-radius: 6px 6px 14px 14px;
+  }
+
+  .tank-probe {
+    top: -8px;
+    width: 8px;
+    border-width: 1.8px;
+  }
+
+  .tank-glass::after {
+    top: 6px;
+    left: 7px;
+    width: 4px;
+  }
+
+  .tank-target span {
+    right: 1px;
+    padding: 1px 2px;
+    font-size: 8px;
+  }
+
+  .terminal {
+    width: 28px;
+    height: 28px;
+    border-width: 2px;
+    font-size: 12px;
+  }
+
+  .terminal::before {
+    inset: -11px;
+  }
+
+  .wire-shadow {
+    stroke-width: 10;
+  }
+
+  .wire-base {
+    stroke-width: 5.5;
+  }
+
+  .wire-flow {
+    stroke-width: 2.8;
+  }
+
+  .wire-hit {
+    stroke-width: 28;
+  }
+
+  .control-dock {
+    margin-top: 10px;
+    padding: 12px 12px 13px;
+    border-radius: 20px;
+  }
+
+  .coach-row {
+    gap: 6px;
+    margin-bottom: 9px;
+    padding-bottom: 8px;
+  }
+
+  .coach-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .coach-row p {
+    min-height: 18px;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+
+  .control-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+  }
+
+  .water-meta {
+    gap: 6px;
+    margin-bottom: 0;
+  }
+
+  .water-label {
+    font-size: 11.5px;
+  }
+
+  .water-value strong {
+    font-size: 24px;
+  }
+
+  .water-target {
+    padding: 3px 7px;
+    font-size: 10px;
+  }
+
+  .range {
+    height: 36px;
+  }
+
+  .control-actions {
+    width: 100%;
+  }
+
+  .control-actions .btn-primary {
+    flex: 1;
+    height: 46px;
+  }
+
+  .btn-square {
+    width: 46px;
+    height: 46px;
+    flex: none;
+  }
+
+  .panel {
+    padding: 14px 12px 12px;
+    border-radius: 20px;
+  }
+
+  .panel-heading h2 {
+    font-size: 16px;
+  }
+
+  .panel-heading--row {
+    align-items: center;
+  }
+
+  .parts-lead {
+    margin: 8px 0;
+    font-size: 10.5px;
+    line-height: 1.55;
+  }
+
+  .drag-tip {
+    margin-bottom: 0;
+    padding: 3px 7px;
+    font-size: 9.5px;
+  }
+
+  .tip-desktop {
+    display: none;
+  }
+
+  .tip-mobile {
+    display: inline;
+  }
+
+  .count-badge {
+    font-size: 9.5px;
+  }
+
+  .parts-grid {
+    display: flex;
+    gap: 9px;
+    margin: 0 -2px;
+    padding: 2px 2px 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(22, 49, 63, 0.22) transparent;
+  }
+
+  .parts-grid::-webkit-scrollbar {
+    height: 5px;
+  }
+
+  .parts-grid::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .parts-grid::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: rgba(22, 49, 63, 0.2);
+  }
+
+  .part-card {
+    flex: 0 0 108px;
+    min-height: 104px;
+    padding: 8px 6px;
+    border-radius: 15px;
+    scroll-snap-align: start;
+  }
+
+  .part-card:hover:not(:disabled) {
+    transform: none;
+  }
+
+  .part-art {
+    height: 44px;
+  }
+
+  .part-info strong {
+    font-size: 12px;
+  }
+
+  .part-info small {
+    font-size: 9.5px;
+  }
+
+  .part-used-tag {
+    padding: 3px 7px;
+    font-size: 9.5px;
+  }
+
+  .part-mark {
+    top: -5px;
+    right: -4px;
+    width: 21px;
+    height: 21px;
+  }
+
+  .parts-foot {
+    margin-top: 6px;
+    padding-top: 8px;
+    font-size: 10px;
+  }
+
+  .guide-panel {
+    padding: 15px 14px 14px;
+  }
+
+  .mission-card {
+    margin-top: 10px;
+    padding: 14px 14px 12px;
+  }
+
+  .mission-card p {
+    font-size: 12.5px;
+  }
+
+  .mission-icon {
+    width: 38px;
+    height: 38px;
+    margin-bottom: 9px;
+    border-radius: 12px;
+  }
+
+  .steps {
+    margin-top: 10px;
+  }
+
+  .step {
+    gap: 8px;
+    padding: 9px 7px;
+  }
+
+  .science-note {
+    margin-top: 10px;
+    padding: 11px 11px 10px;
+  }
+
+  .page-foot {
+    gap: 5px;
+    padding: 14px 0 18px;
+    font-size: 10px;
+  }
+
+  .toast {
+    top: 63px;
+    max-width: calc(100vw - 24px);
+    padding: 9px 12px;
+    border-radius: 13px;
+    font-size: 12px;
+  }
+
+  .modal {
+    padding: 12px;
+  }
+
+  .modal-card {
+    width: min(460px, calc(100vw - 24px));
+    padding: 22px 17px 17px;
+    border-radius: 22px;
+  }
+
+  .modal-card--wide {
+    width: min(580px, calc(100vw - 24px));
+  }
+
+  .modal-close {
+    top: 11px;
+    right: 11px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .modal-art svg {
+    width: 114px;
+  }
+
+  .result-art svg {
+    width: 122px;
+  }
+
+  .modal-title {
+    font-size: 21px;
+  }
+
+  .modal-lead {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .modal-kicker {
+    font-size: 10px;
+  }
+
+  .modal-actions {
+    gap: 8px;
+  }
+
+  .formula-card {
+    gap: 5px 3px;
+    padding: 9px 8px;
+    font-size: 10.5px;
+  }
+
+  .modal-actions .btn {
+    height: 44px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .tips-box {
+    padding: 12px;
+  }
+
+  .tip-item {
+    font-size: 12.5px;
+  }
+
+  .help-content {
+    font-size: 12.5px;
+  }
+
+  .toast {
+    pointer-events: none;
+  }
+}
+
+@media (max-width: 390px) {
+  .topbar-inner {
+    padding: 8px 10px;
+  }
+
+  .brand-text span {
+    display: none;
+  }
+
+  .brand-text strong {
+    font-size: 15.5px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .top-actions {
+    gap: 4px;
+  }
+
+  .page {
+    padding: 8px 10px 0;
+  }
+
+  .bench-title h1 {
+    font-size: 16.5px;
+  }
+
+  .live-status {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+
+  .bench {
+    height: clamp(380px, 108vw, 440px);
+  }
+
+  .water-label {
+    font-size: 11px;
+  }
+
+  .water-target {
+    padding: 3px 6px;
+    font-size: 9.5px;
+  }
+
+  .btn-primary {
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .parts-lead {
+    font-size: 10px;
+  }
+
+  .part-card {
+    flex-basis: 102px;
+  }
+
+  .modal-card {
+    padding: 20px 14px 15px;
+  }
+}
+
+@media (max-width: 340px) {
+  .device-brand {
+    gap: 3px;
+  }
+
+  .device-brand-icon {
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+  }
+
+  .device-brand-icon .icon {
+    width: 13px;
+    height: 13px;
+  }
+
+  .device-brand-text strong {
+    font-size: 9.5px;
+  }
+
+  .device-controls {
+    gap: 2px;
+  }
+
+  .slot.filled {
+    padding: 7px 6px 6px;
+  }
+
+  .slot-head {
+    gap: 3px;
+  }
+
+  .slot-chip {
+    gap: 3px;
+    padding: 3px 5px 3px 3px;
+    font-size: 9.5px;
+  }
+
+  .slot-no {
+    width: 15px;
+    height: 15px;
+    font-size: 7.5px;
+  }
+
+  .slot-remove {
+    width: 22px;
+    height: 22px;
+    margin: -2px -2px 0 0;
+  }
+
+  .slot-remove::before {
+    inset: -9px;
+  }
+
+  .slot-ghost-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 11px;
+  }
+
+  .slot-ghost-icon .icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .slot-empty-text {
+    font-size: 10.5px;
+  }
+
+  .slot-empty-text small {
+    font-size: 9px;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 761px) and (max-width: 1180px) {
+  .bench {
+    height: 400px;
+  }
+}
+
+/* ==========================================================================
+   减少动态效果偏好
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .confetti-layer {
+    display: none !important;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <!-- 图标库：全部为内联 SVG，无外部资源依赖 -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.6 5.7 12.9h5.2L9.3 21.4l8.9-11.1h-5.4L13 2.6Z"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.8c3.2 4.3 6.2 7.4 6.2 11a6.2 6.2 0 0 1-12.4 0c0-3.6 3-6.7 6.2-11Z"/><path d="M9.2 14.3a2.9 2.9 0 0 0 2.8 2.8"/></symbol>
+    <symbol id="i-switch" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16" cy="12" r="3"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 4.2 2c-.9.7-1.7 1.2-1.7 2.4"/><circle cx="12" cy="17.1" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4Z"/><path d="m16 9 5 6M21 9l-5 6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 5.5v5h5"/><path d="M4.7 10.5A8 8 0 1 1 7.2 17"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6l11-6.8L8 5.2Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 4.8 4.8L19.5 6.8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.8 2.2 17.8a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5"/><circle cx="12" cy="17.3" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.8 14.6a5.5 5.5 0 1 1 6.4 0c-.7.6-1 1.2-1 2.4h-4.4c0-1.2-.3-1.8-1-2.4Z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2 14 9l5.8 2L14 13l-2 5.8L10 13l-5.8-2L10 9l2-5.8Z"/><path d="m18.6 16 .7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7.7-2.1Z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.8" y="3.8" width="18.4" height="12.8" rx="3"/><path d="M8.2 20.6h7.6M12 16.6v4"/><path d="M7 11.4c1.3-.9 2.6-.9 3.9 0s2.6.9 3.9 0 2.5-.9 3.3-.5"/></symbol>
+  </svg>
+
+  <div id="appShell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" aria-label="水位监控器 · 电路拼装实验室">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" focusable="false">
+              <path d="M20 5.5c5.2 7.2 9.4 11.4 9.4 17.1a9.4 9.4 0 0 1-18.8 0c0-5.7 4.2-9.9 9.4-17.1Z" fill="#f7fcfa"/>
+              <path d="M22 12.5 15.6 21.8h4.7l-2.2 7.6 7.4-10.8h-4.8l2.2-6.1Z" fill="#e85f3b"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>水位监控器</strong>
+            <span>电路拼装实验室</span>
+          </span>
+        </div>
+
+        <div class="top-actions">
+          <span class="grade-tag">小学科学 · 3–6 年级</span>
+          <button class="icon-btn sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="实验音效已开启，点击关闭">
+            <svg class="icon icon-sound-on" aria-hidden="true"><use href="#i-sound-on"/></svg>
+            <svg class="icon icon-sound-off" aria-hidden="true"><use href="#i-sound-off"/></svg>
+            <span class="btn-label" id="soundBtnLabel">音效</span>
+          </button>
+          <button class="icon-btn" id="helpBtn" type="button" aria-label="查看操作说明与科学原理">
+            <svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>
+            <span class="btn-label">玩法说明</span>
+          </button>
+          <button class="icon-btn icon-btn--danger" id="resetBtn" type="button" aria-label="清空拼装并重新开始">
+            <svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>
+            <span class="btn-label">重新开始</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="layout">
+        <!-- 左侧：任务与步骤 -->
+        <aside class="panel guide-panel" aria-label="实验任务与步骤">
+          <div class="panel-heading panel-heading--row">
+            <div>
+              <span class="eyebrow">MISSION</span>
+              <h2>实验任务</h2>
+            </div>
+            <span class="progress-badge" id="progressBadge">0/3 完成</span>
+          </div>
+
+          <div class="mission-card">
+            <span class="mission-deco mission-deco--one" aria-hidden="true"></span>
+            <span class="mission-deco mission-deco--two" aria-hidden="true"></span>
+            <div class="mission-icon" aria-hidden="true">
+              <svg class="icon"><use href="#i-drop"/></svg>
+              <span><svg class="icon"><use href="#i-bolt"/></svg></span>
+            </div>
+            <p>拼装一个水位监控器：当水位<strong>到达警戒线</strong>时，蜂鸣器能自动响起。</p>
+            <div class="mission-meta">
+              <span><i class="meta-dot meta-dot--drop"></i>警戒水位 <b>78%</b></span>
+              <span><i class="meta-dot meta-dot--sun"></i>电池安全供电</span>
+            </div>
+          </div>
+
+          <ol class="steps" aria-label="拼装步骤">
+            <li class="step is-current" data-step="1">
+              <span class="step-num" aria-hidden="true">1</span>
+              <div class="step-copy">
+                <strong>安装元件</strong>
+                <p id="step1Text">把需要的 4 个零件拖到实验台</p>
+              </div>
+              <span class="step-state" id="step1State">0/4</span>
+            </li>
+            <li class="step" data-step="2">
+              <span class="step-num" aria-hidden="true">2</span>
+              <div class="step-copy">
+                <strong>连接导线</strong>
+                <p id="step2Text">安装好 4 个元件后开始接线</p>
+              </div>
+              <span class="step-state" id="step2State">0/4</span>
+            </li>
+            <li class="step" data-step="3">
+              <span class="step-num" aria-hidden="true">3</span>
+              <div class="step-copy">
+                <strong>水位测试</strong>
+                <p id="step3Text">电路接通后，用变化的水位来检验</p>
+              </div>
+              <span class="step-state" id="step3State">待测试</span>
+            </li>
+          </ol>
+
+          <div class="science-note">
+            <div class="science-note-head">
+              <span class="mini-icon" aria-hidden="true"><svg class="icon"><use href="#i-bulb"/></svg></span>
+              <strong>科学小知识</strong>
+            </div>
+            <p>水能导电。当水位漫过两根探针，电流就会通过水，把电路接通。</p>
+            <p class="safety-line">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+              本实验只用电池，千万不要用插座里的电！
+            </p>
+          </div>
+        </aside>
+
+        <!-- 中间：实验台 -->
+        <section class="bench-column" aria-label="实验台">
+          <div class="bench-heading">
+            <div class="bench-title">
+              <span class="eyebrow">WORKBENCH · 模拟拼装</span>
+              <h1><span class="hide-mobile">拼好水位监控器，</span>水位到警戒线时自动报警</h1>
+            </div>
+            <div class="live-status" id="liveStatus" data-state="idle">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="liveStatusText">等待拼装</span>
+            </div>
+          </div>
+
+          <div class="bench" id="bench" role="group" aria-label="水位监控器拼装台：把零件安装到四个区域，再连接接线柱">
+            <div class="device-chassis" aria-hidden="true">
+              <i class="chassis-screw chassis-screw--tl"></i>
+              <i class="chassis-screw chassis-screw--tr"></i>
+              <i class="chassis-screw chassis-screw--bl"></i>
+              <i class="chassis-screw chassis-screw--br"></i>
+            </div>
+
+            <div class="monitor-display" id="monitorDisplay" data-mode="idle" aria-hidden="true">
+              <div class="monitor-screen">
+                <div class="monitor-screen-head">
+                  <span class="monitor-led"></span>
+                  <span class="monitor-name">水位监控器</span>
+                </div>
+                <div class="monitor-readout"><strong id="monitorLevel">0</strong><span>%</span></div>
+                <div class="monitor-meter">
+                  <span class="monitor-meter-fill" id="monitorFill"></span>
+                  <i class="monitor-meter-mark"></i>
+                </div>
+                <div class="monitor-status"><span class="monitor-status-dot"></span><span id="monitorStatus">待组装</span></div>
+              </div>
+            </div>
+
+            <div class="device-brand" aria-hidden="true">
+              <span class="device-brand-icon"><svg class="icon"><use href="#i-monitor"/></svg></span>
+              <span class="device-brand-text">
+                <strong>水位监控器</strong>
+                <small>WL-01 · 拼装实验台</small>
+              </span>
+            </div>
+
+            <div class="device-controls" id="deviceControls" data-power="off" data-signal="off" data-alarm="off" aria-hidden="true">
+              <div class="device-leds">
+                <span class="device-led device-led--power"><i></i><b>电源</b></span>
+                <span class="device-led device-led--signal"><i></i><b>监测</b></span>
+                <span class="device-led device-led--alarm"><i></i><b>报警</b></span>
+              </div>
+              <span class="device-grille"></span>
+              <span class="device-model">MODEL WL-01</span>
+            </div>
+
+            <svg class="wires-layer" id="wiresLayer" aria-hidden="true"></svg>
+            <div class="slot" data-slot="battery"></div>
+            <div class="slot" data-slot="switch"></div>
+            <div class="slot" data-slot="buzzer"></div>
+            <div class="slot" data-slot="tank"></div>
+            <svg class="wire-preview-layer" id="wirePreviewLayer" aria-hidden="true"></svg>
+          </div>
+
+          <div class="control-dock" aria-label="水位调节与模拟">
+            <div class="coach-row">
+              <span class="coach-icon" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></span>
+              <p id="coachText" aria-live="polite">从零件盒里拖一个零件到实验台的虚线区域吧！</p>
+            </div>
+            <div class="control-main">
+              <div class="water-control">
+                <div class="water-meta">
+                  <label class="water-label" for="waterSlider">水位调节</label>
+                  <output class="water-value" for="waterSlider"><strong id="waterValue">0</strong><span>%</span></output>
+                  <span class="water-target"><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>警戒线 78%</span>
+                </div>
+                <div class="slider-wrap">
+                  <div class="slider-mark" style="left: 78%" aria-hidden="true"></div>
+                  <input class="range" id="waterSlider" type="range" min="0" max="100" step="1" value="0" aria-label="水位调节" aria-valuetext="水位 0%">
+                </div>
+              </div>
+              <div class="control-actions">
+                <button class="btn btn-primary" id="simulateBtn" type="button">
+                  <svg class="icon btn-icon-play" aria-hidden="true"><use href="#i-play"/></svg>
+                  <svg class="icon btn-icon-loading" aria-hidden="true"><use href="#i-drop"/></svg>
+                  <span id="simulateBtnText">开始水位模拟</span>
+                </button>
+                <button class="btn btn-square" id="resetWaterBtn" type="button" aria-label="水位归零" title="水位归零" disabled>
+                  <svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧：零件盒 -->
+        <aside class="panel parts-panel" aria-label="零件盒">
+          <div class="panel-heading panel-heading--row">
+            <div>
+              <span class="eyebrow">PARTS</span>
+              <h2>零件盒 <span class="count-badge">6 个零件</span></h2>
+            </div>
+            <span class="drag-tip">
+              <span class="tip-desktop">拖拽 / 点选</span>
+              <span class="tip-mobile">左右滑动 · 拖到实验台</span>
+            </span>
+          </div>
+          <p class="parts-lead">把合适的零件拖到实验台；盒子里有<strong>用不上的零件</strong>，想一想再选哦！</p>
+          <div class="parts-grid" id="partsGrid"></div>
+          <div class="parts-foot">
+            <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
+            <span>点击已安装元件右上角的 ×，可以把零件取回零件盒。</span>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="page-foot">
+        <span>水位监控器 · 小学科学电路拼装实验室</span>
+        <span class="foot-divider" aria-hidden="true">·</span>
+        <span>安全实验，从电池开始</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon" id="toastIcon" aria-hidden="true"></span>
+    <span class="toast-text" id="toastText"></span>
+  </div>
+
+  <!-- 彩纸层 -->
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <!-- 通用弹窗 -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭弹窗">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+(() => {
+  'use strict';
+
+  /* ========================================================================
+     一、配置与静态插图
+     ======================================================================== */
+
+  const THRESHOLD = 78;
+  const SIM_DURATION = 4800;
+  const SLOT_KEYS = ['battery', 'switch', 'buzzer', 'tank'];
+  const PART_ORDER = ['battery', 'switch', 'buzzer', 'tank', 'bulb', 'rubber'];
+
+  const SLOT_CONFIG = {
+    battery: { no: '01', name: '电源区', hint: '提供电能', icon: 'i-bolt' },
+    switch: { no: '02', name: '控制区', hint: '控制通断', icon: 'i-switch' },
+    buzzer: { no: '03', name: '发声区', hint: '通电发声', icon: 'i-sound' },
+    tank: { no: '04', name: '检测区', hint: '感知水位', icon: 'i-drop' },
+  };
+
+  const COMPONENTS = {
+    battery: {
+      name: '电池盒',
+      desc: '提供电能',
+      usable: true,
+      slot: 'battery',
+      terminals: ['+', '−'],
+      terminalAria: ['电池盒正极接线柱', '电池盒负极接线柱'],
+    },
+    switch: {
+      name: '开关',
+      desc: '控制电路通断',
+      usable: true,
+      slot: 'switch',
+      terminals: ['1', '2'],
+      terminalAria: ['开关接线柱 1', '开关接线柱 2'],
+    },
+    buzzer: {
+      name: '蜂鸣器',
+      desc: '通电后发出声音',
+      usable: true,
+      slot: 'buzzer',
+      terminals: ['1', '2'],
+      terminalAria: ['蜂鸣器接线柱 1', '蜂鸣器接线柱 2'],
+    },
+    tank: {
+      name: '水位探头',
+      desc: '探针遇水就导通',
+      usable: true,
+      slot: 'tank',
+      terminals: ['A', 'B'],
+      terminalAria: ['水位探头探针 A', '水位探头探针 B'],
+    },
+    bulb: {
+      name: '小灯泡',
+      desc: '通电后会发光',
+      usable: false,
+      hint: '小灯泡通电后会发光，但我们要找的是能发出声音的蜂鸣器哦。',
+    },
+    rubber: {
+      name: '橡皮筋',
+      desc: '有弹性，不导电',
+      usable: false,
+      hint: '橡皮筋是绝缘体，电流不能通过它。换一个能导电的零件试试吧！',
+    },
+  };
+
+  const iconSVG = (name, cls = 'icon') => `<svg class="${cls}" aria-hidden="true"><use href="#${name}"></use></svg>`;
+
+  function batteryArt() {
+    return `<svg class="art-svg art-battery" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
+      <ellipse cx="80" cy="86" rx="52" ry="6" fill="#0c2632" opacity=".16"/>
+      <g stroke="#153443" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="43" y="20" width="30" height="54" rx="8" fill="#ffcf5a"/>
+        <rect x="51" y="11" width="14" height="11" rx="3.5" fill="#d8e1e3"/>
+        <rect x="43" y="20" width="30" height="12" rx="8" fill="#ef6f4f"/>
+        <rect x="87" y="20" width="30" height="54" rx="8" fill="#ffcf5a"/>
+        <rect x="95" y="11" width="14" height="11" rx="3.5" fill="#d8e1e3"/>
+        <rect x="87" y="20" width="30" height="12" rx="8" fill="#ef6f4f"/>
+        <path d="M61 42l-9 13h8l-3 11 11-15h-8l3-9z" fill="#153443" stroke="none"/>
+        <path d="M105 42l-9 13h8l-3 11 11-15h-8l3-9z" fill="#153443" stroke="none"/>
+        <rect x="27" y="58" width="106" height="26" rx="10" fill="#1c8c94"/>
+        <rect x="35" y="65" width="90" height="12" rx="6" fill="#0c4d57" stroke="none"/>
+        <circle cx="46" cy="71" r="3.6" fill="#ffd166" stroke="none"/>
+        <circle cx="114" cy="71" r="3.6" fill="#ffd166" stroke="none"/>
+      </g>
+      <path d="M50 40v17M94 40v17" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function switchArt() {
+    return `<svg class="art-svg art-switch" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
+      <ellipse cx="80" cy="85" rx="48" ry="6" fill="#0c2632" opacity=".14"/>
+      <g stroke="#153443" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="30" y="58" width="100" height="24" rx="9" fill="#f5e5c1"/>
+        <rect x="43" y="45" width="13" height="22" rx="5" fill="#cbd6d9"/>
+        <rect x="102" y="45" width="13" height="22" rx="5" fill="#cbd6d9"/>
+        <circle class="switch-led-halo" cx="80" cy="70" r="11" fill="#ffd166" stroke="none"/>
+        <circle class="switch-led" cx="80" cy="70" r="4.5" fill="#b8c4c7" stroke="none"/>
+        <g class="switch-lever">
+          <path d="M50 49h58" stroke="#153443" stroke-width="14" stroke-linecap="round" fill="none"/>
+          <path d="M50 49h58" stroke="#f0884b" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <circle cx="110" cy="49" r="8.5" fill="#ffd166"/>
+          <circle cx="50" cy="49" r="5" fill="#fff6dd" stroke-width="2.6"/>
+        </g>
+      </g>
+    </svg>`;
+  }
+
+  function buzzerArt() {
+    return `<svg class="art-svg art-buzzer" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
+      <ellipse cx="80" cy="86" rx="38" ry="6" fill="#0c2632" opacity=".16"/>
+      <g class="buzzer-waves buzzer-waves--left" fill="none" stroke="#ef7d52" stroke-width="3.8" stroke-linecap="round">
+        <path d="M42 38c-7 7-7 19 0 26"/>
+        <path d="M31 30c-12 12-12 31 0 43" opacity=".55"/>
+      </g>
+      <g class="buzzer-waves buzzer-waves--right" fill="none" stroke="#ef7d52" stroke-width="3.8" stroke-linecap="round">
+        <path d="M118 38c7 7 7 19 0 26"/>
+        <path d="M129 30c12 12 12 31 0 43" opacity=".55"/>
+      </g>
+      <g class="buzzer-body" stroke="#153443" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="55" y="42" width="50" height="38" rx="12" fill="#2d4955"/>
+        <ellipse cx="80" cy="42" rx="25" ry="13" fill="#52707b"/>
+        <ellipse cx="80" cy="41" rx="17" ry="8" fill="#263f49" stroke="none"/>
+        <circle cx="80" cy="41" r="4.5" fill="#0e222a" stroke="none"/>
+        <circle cx="62" cy="69" r="2.6" fill="#ffd166" stroke="none"/>
+        <circle cx="98" cy="69" r="2.6" fill="#ffd166" stroke="none"/>
+      </g>
+    </svg>`;
+  }
+
+  function tankArtStatic() {
+    return `<svg class="art-svg art-tank" viewBox="0 0 160 104" aria-hidden="true" focusable="false">
+      <ellipse cx="80" cy="97" rx="50" ry="5" fill="#0c2632" opacity=".14"/>
+      <g stroke="#153443" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="28" y="22" width="104" height="72" rx="13" fill="#eefafe"/>
+        <path d="M31 62c11-6 22-6 33 0s22 6 33 0 22-6 31 0v18a10 10 0 0 1-10 10H41a10 10 0 0 1-10-10V62Z" fill="#63c7e2" stroke="none"/>
+        <path d="M31 62c11-6 22-6 33 0s22 6 33 0 22-6 31 0" fill="none" stroke="#b9edf8" stroke-width="4"/>
+        <rect x="51" y="8" width="10" height="37" rx="5" fill="#cbd6d9"/>
+        <rect x="99" y="8" width="10" height="37" rx="5" fill="#cbd6d9"/>
+        <rect x="28" y="22" width="104" height="72" rx="13" fill="none"/>
+        <path d="M40 45h80" fill="none" stroke="#ef6f4f" stroke-width="2.6" stroke-dasharray="5 5" stroke-linecap="round"/>
+      </g>
+      <circle cx="64" cy="82" r="3" fill="#fff" opacity=".6"/>
+      <circle cx="92" cy="74" r="2.2" fill="#fff" opacity=".6"/>
+    </svg>`;
+  }
+
+  function bulbArt() {
+    return `<svg class="art-svg art-bulb" viewBox="0 0 160 104" aria-hidden="true" focusable="false">
+      <ellipse cx="80" cy="98" rx="28" ry="5" fill="#0c2632" opacity=".12"/>
+      <g stroke="#153443" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M80 10V5M43 23l-5-5M117 23l5-5M32 53h-6M128 53h6" stroke="#f4ad18" stroke-width="4"/>
+        <path d="M80 23c-18 0-30 13-30 30 0 12 7 19 13 26 2.5 2.8 3.5 5.5 3.8 8.5h26.4c.3-3 1.3-5.7 3.8-8.5 6-7 13-14 13-26 0-17-12-30-30-30Z" fill="#ffe7a0"/>
+        <path d="M80 39l-8 14h7l-3 11 11-16h-7l3-9z" fill="#f4ad18" stroke="none"/>
+        <rect x="63" y="87" width="34" height="9" rx="4" fill="#cbd6d9"/>
+        <path d="M66 96h28M69 101h22" stroke-width="3"/>
+      </g>
+      <path d="M65 32c-5 4-8 9-9 15" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  function rubberArt() {
+    return `<svg class="art-svg art-rubber" viewBox="0 0 160 96" aria-hidden="true" focusable="false">
+      <ellipse cx="80" cy="86" rx="44" ry="6" fill="#0c2632" opacity=".14"/>
+      <g fill="none" transform="rotate(-24 80 52)">
+        <ellipse cx="80" cy="52" rx="46" ry="22" stroke="#153443" stroke-width="11"/>
+        <ellipse cx="80" cy="52" rx="46" ry="22" stroke="#ef6f4f" stroke-width="6.5"/>
+      </g>
+      <g fill="none" transform="rotate(22 80 52)">
+        <ellipse cx="80" cy="52" rx="46" ry="22" stroke="#153443" stroke-width="11"/>
+        <ellipse cx="80" cy="52" rx="46" ry="22" stroke="#ffd166" stroke-width="6.5"/>
+      </g>
+    </svg>`;
+  }
+
+  const ART_MAP = {
+    battery: batteryArt,
+    switch: switchArt,
+    buzzer: buzzerArt,
+    tank: tankArtStatic,
+    bulb: bulbArt,
+    rubber: rubberArt,
+  };
+
+  function tankStageHTML() {
+    return `<div class="tank-visual" aria-hidden="true">
+      <div class="tank-wrap">
+        <div class="tank-clip">
+          <div class="tank-water" data-tank-water>
+            <span class="tank-surface"></span>
+            <i class="tank-bubble tank-bubble--1"></i>
+            <i class="tank-bubble tank-bubble--2"></i>
+            <i class="tank-bubble tank-bubble--3"></i>
+          </div>
+          <div class="tank-target"><span>警戒线</span></div>
+        </div>
+        <span class="tank-glass"></span>
+        <i class="tank-probe tank-probe--a"></i>
+        <i class="tank-probe tank-probe--b"></i>
+      </div>
+    </div>`;
+  }
+
+  function successArtHTML() {
+    return `<svg viewBox="0 0 160 130" aria-hidden="true" focusable="false">
+      <circle cx="80" cy="64" r="56" fill="#e2f4f1"/>
+      <circle cx="80" cy="64" r="63" fill="none" stroke="#bfe3df" stroke-width="2" stroke-dasharray="4 7" stroke-linecap="round"/>
+      <g class="result-wave result-waves-left" fill="none" stroke="#ef6f4f" stroke-width="4" stroke-linecap="round">
+        <path d="M35 46c-9 10-9 26 0 36"/>
+        <path d="M22 36c-15 17-15 40 0 57" opacity=".55"/>
+      </g>
+      <g class="result-wave result-waves-right" fill="none" stroke="#ef6f4f" stroke-width="4" stroke-linecap="round">
+        <path d="M125 46c9 10 9 26 0 36"/>
+        <path d="M138 36c15 17 15 40 0 57" opacity=".55"/>
+      </g>
+      <g stroke="#153443" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+        <rect x="57" y="51" width="46" height="38" rx="12" fill="#2d4955"/>
+        <ellipse cx="80" cy="51" rx="23" ry="12" fill="#52707b"/>
+        <ellipse cx="80" cy="50" rx="15" ry="7" fill="#263f49" stroke="none"/>
+        <circle cx="80" cy="50" r="4" fill="#0e222a" stroke="none"/>
+        <circle cx="64" cy="76" r="2.5" fill="#ffd166" stroke="none"/>
+        <circle cx="96" cy="76" r="2.5" fill="#ffd166" stroke="none"/>
+      </g>
+      <circle cx="112" cy="96" r="16" fill="#e85f3b" stroke="#fffdf7" stroke-width="4"/>
+      <path d="m105 96 5 5 9-10" fill="none" stroke="#fffdf7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`;
+  }
+
+  function failArtHTML() {
+    return `<svg viewBox="0 0 160 130" aria-hidden="true" focusable="false">
+      <circle cx="80" cy="64" r="56" fill="#fff1df"/>
+      <circle cx="80" cy="64" r="63" fill="none" stroke="#f0d9b5" stroke-width="2" stroke-dasharray="4 7" stroke-linecap="round"/>
+      <path d="M80 18c17 24 31 39 31 57a31 31 0 0 1-62 0c0-18 14-33 31-57Z" fill="#bfe8f3" stroke="#153443" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M60 82c7-5 13-5 20 0s13 5 20 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+      <path d="M63 94c6-4 11-4 17 0s11 4 17 0" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+      <path d="M61 58c4-5 9-8 15-9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="112" cy="96" r="16" fill="#e85f3b" stroke="#fffdf7" stroke-width="4"/>
+      <path d="m106 90 12 12M118 90l-12 12" fill="none" stroke="#fffdf7" stroke-width="4" stroke-linecap="round"/>
+    </svg>`;
+  }
+
+  /* ========================================================================
+     二、状态、DOM 与工具
+     ======================================================================== */
+
+  const state = {
+    slots: { battery: null, switch: null, buzzer: null, tank: null },
+    wires: [],
+    nextWireId: 1,
+    switchClosed: false,
+    water: 0,
+    selectedPart: null,
+    selectedTerminal: null,
+    hoverTerminal: null,
+    completed: false,
+    alarmOn: false,
+    soundOn: true,
+    sim: { running: false, raf: 0, timer: 0, runId: 0 },
+  };
+
+  let partDrag = null;
+  let termDrag = null;
+  const autoScroll = { raf: 0, dir: 0, kind: null, x: 0, y: 0 };
+  let ignoreBenchClickUntil = 0;
+  let wireFitRaf = 0;
+  let toastShowTimer = 0;
+  let toastHideTimer = 0;
+  let confettiTimer = 0;
+  let benchObserver = null;
+
+  const modalInfo = { open: false, prevFocus: null, type: null, onClose: null };
+
+  const dom = {
+    appShell: document.getElementById('appShell'),
+    partsGrid: document.getElementById('partsGrid'),
+    benchColumn: document.querySelector('.bench-column'),
+    bench: document.getElementById('bench'),
+    monitorDisplay: document.getElementById('monitorDisplay'),
+    monitorLevel: document.getElementById('monitorLevel'),
+    monitorStatus: document.getElementById('monitorStatus'),
+    monitorFill: document.getElementById('monitorFill'),
+    deviceControls: document.getElementById('deviceControls'),
+    wiresLayer: document.getElementById('wiresLayer'),
+    wirePreviewLayer: document.getElementById('wirePreviewLayer'),
+    coachText: document.getElementById('coachText'),
+    liveStatus: document.getElementById('liveStatus'),
+    liveStatusText: document.getElementById('liveStatusText'),
+    waterSlider: document.getElementById('waterSlider'),
+    waterValue: document.getElementById('waterValue'),
+    simulateBtn: document.getElementById('simulateBtn'),
+    simulateBtnText: document.getElementById('simulateBtnText'),
+    resetWaterBtn: document.getElementById('resetWaterBtn'),
+    soundBtn: document.getElementById('soundBtn'),
+    soundBtnLabel: document.getElementById('soundBtnLabel'),
+    helpBtn: document.getElementById('helpBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+    progressBadge: document.getElementById('progressBadge'),
+    steps: {},
+    slots: {},
+    toast: document.getElementById('toast'),
+    toastIcon: document.getElementById('toastIcon'),
+    toastText: document.getElementById('toastText'),
+    confettiLayer: document.getElementById('confettiLayer'),
+    modal: document.getElementById('modal'),
+    modalCard: document.getElementById('modalCard'),
+    modalContent: document.getElementById('modalContent'),
+  };
+
+  SLOT_KEYS.forEach((key) => {
+    dom.slots[key] = document.querySelector(`.slot[data-slot="${key}"]`);
+  });
+  [1, 2, 3].forEach((n) => {
+    const el = document.querySelector(`.step[data-step="${n}"]`);
+    dom.steps[n] = {
+      el,
+      num: el.querySelector('.step-num'),
+      text: document.getElementById(`step${n}Text`),
+      state: document.getElementById(`step${n}State`),
+    };
+  });
+
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const terminalOwner = (id) => String(id).split(':')[0];
+  const terminalIndex = (id) => Number(String(id).split(':')[1]);
+  const terminalSide = (id) => (terminalIndex(id) === 0 ? -1 : 1);
+  const isTerminalId = (id) => typeof id === 'string' && /^(battery|switch|buzzer|tank):[01]$/.test(id);
+
+  function setText(el, text) {
+    if (el && el.textContent !== text) el.textContent = text;
+  }
+
+  function allPlaced() {
+    return SLOT_KEYS.every((key) => !!state.slots[key]);
+  }
+
+  function placedCount() {
+    return SLOT_KEYS.filter((key) => !!state.slots[key]).length;
+  }
+
+  function isPartUsed(partId) {
+    const comp = COMPONENTS[partId];
+    return !!(comp && comp.usable && state.slots[partId]);
+  }
+
+  function getOccupiedSet() {
+    const occupied = new Set();
+    for (const wire of state.wires) {
+      occupied.add(wire.a);
+      occupied.add(wire.b);
+    }
+    return occupied;
+  }
+
+  function wrongDropMessage(partId, slotKey) {
+    const comp = COMPONENTS[partId];
+    if (!comp) return '这个零件用不上，换一个试试吧。';
+    if (!comp.usable) return comp.hint;
+    if (partId === slotKey) return '';
+    return `「${comp.name}」应该安装在「${SLOT_CONFIG[comp.slot].name}」，再试一次吧！`;
+  }
+
+  /* ========================================================================
+     三、音效（Web Audio，全部由用户操作触发）
+     ======================================================================== */
+
+  const sound = (() => {
+    let ctx = null;
+    let alarmTimer = 0;
+    let alarmStopTimer = 0;
+    let alarmGen = 0;
+
+    function getCtx() {
+      if (!state.soundOn) return null;
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return null;
+      if (!ctx) {
+        try {
+          ctx = new AudioCtor();
+        } catch (err) {
+          ctx = null;
+          return null;
+        }
+      }
+      if (ctx.state === 'suspended') {
+        try {
+          const promise = ctx.resume();
+          if (promise && typeof promise.catch === 'function') promise.catch(() => {});
+        } catch (err) {
+          /* 忽略音频上下文恢复失败 */
+        }
+      }
+      return ctx;
+    }
+
+    function tone(freq, duration, type = 'sine', volume = 0.03, delay = 0) {
+      const audio = getCtx();
+      if (!audio) return;
+      try {
+        const start = audio.currentTime + delay;
+        const osc = audio.createOscillator();
+        const gain = audio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, volume), start + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + Math.max(0.03, duration));
+        osc.connect(gain);
+        gain.connect(audio.destination);
+        osc.start(start);
+        osc.stop(start + Math.max(0.03, duration) + 0.04);
+      } catch (err) {
+        /* 静默失败，不影响实验操作 */
+      }
+    }
+
+    function stopAlarm() {
+      alarmGen += 1;
+      if (alarmTimer) {
+        window.clearInterval(alarmTimer);
+        alarmTimer = 0;
+      }
+      if (alarmStopTimer) {
+        window.clearTimeout(alarmStopTimer);
+        alarmStopTimer = 0;
+      }
+    }
+
+    function startAlarm(limit = 3500) {
+      if (!state.soundOn) return;
+      stopAlarm();
+      const gen = ++alarmGen;
+      const beep = () => {
+        if (gen !== alarmGen || !state.soundOn) return;
+        tone(988, 0.13, 'square', 0.028);
+        window.setTimeout(() => {
+          if (gen === alarmGen && state.soundOn) tone(1319, 0.11, 'square', 0.025);
+        }, 170);
+      };
+      beep();
+      alarmTimer = window.setInterval(beep, 650);
+      alarmStopTimer = window.setTimeout(() => {
+        if (gen === alarmGen) stopAlarm();
+      }, limit);
+    }
+
+    function unlock() {
+      getCtx();
+    }
+
+    return {
+      unlock,
+      stopAlarm,
+      startAlarm,
+      click: () => tone(620, 0.05, 'sine', 0.018),
+      select: () => tone(540, 0.06, 'sine', 0.02),
+      place: () => {
+        tone(440, 0.07, 'sine', 0.025);
+        tone(660, 0.09, 'sine', 0.022, 0.06);
+      },
+      wire: () => {
+        tone(520, 0.06, 'triangle', 0.028);
+        tone(780, 0.08, 'triangle', 0.025, 0.05);
+      },
+      remove: () => tone(300, 0.09, 'sine', 0.02),
+      error: () => {
+        tone(200, 0.14, 'triangle', 0.035);
+        tone(160, 0.18, 'triangle', 0.03, 0.1);
+      },
+      toggle: (closed) => {
+        tone(closed ? 480 : 360, 0.07, 'square', 0.018);
+        if (closed) tone(720, 0.08, 'sine', 0.018, 0.06);
+      },
+      success: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, index) => {
+          tone(freq, 0.22, 'sine', 0.045, index * 0.11);
+        });
+        tone(1318.5, 0.35, 'sine', 0.03, 0.46);
+      },
+    };
+  })();
+
+  /* ========================================================================
+     四、电路逻辑与诊断
+     ======================================================================== */
+
+  function isCircuitValid() {
+    if (!allPlaced() || state.wires.length !== 4) return false;
+    const used = new Set();
+    const adj = new Map(SLOT_KEYS.map((key) => [key, new Set()]));
+    for (const wire of state.wires) {
+      const ownerA = terminalOwner(wire.a);
+      const ownerB = terminalOwner(wire.b);
+      if (ownerA === ownerB) return false;
+      if (used.has(wire.a) || used.has(wire.b)) return false;
+      used.add(wire.a);
+      used.add(wire.b);
+      adj.get(ownerA).add(ownerB);
+      adj.get(ownerB).add(ownerA);
+    }
+    if (used.size !== 8) return false;
+    for (const key of SLOT_KEYS) {
+      if (adj.get(key).size !== 2) return false;
+    }
+    const seen = new Set(['battery']);
+    const stack = ['battery'];
+    while (stack.length) {
+      const current = stack.pop();
+      for (const next of adj.get(current)) {
+        if (!seen.has(next)) {
+          seen.add(next);
+          stack.push(next);
+        }
+      }
+    }
+    return seen.size === 4;
+  }
+
+  function isAlarmActive() {
+    return allPlaced() && isCircuitValid() && state.switchClosed && state.water >= THRESHOLD;
+  }
+
+  function countEndpointsByComponent() {
+    const counts = new Map(SLOT_KEYS.map((key) => [key, 0]));
+    for (const wire of state.wires) {
+      const ownerA = terminalOwner(wire.a);
+      const ownerB = terminalOwner(wire.b);
+      counts.set(ownerA, (counts.get(ownerA) || 0) + 1);
+      counts.set(ownerB, (counts.get(ownerB) || 0) + 1);
+    }
+    return counts;
+  }
+
+  function diagnoseFailure() {
+    const missingSlots = SLOT_KEYS.filter((key) => !state.slots[key]);
+    const valid = isCircuitValid();
+    const chips = [
+      { label: `元件 ${placedCount()}/4`, ok: missingSlots.length === 0 },
+      { label: valid ? '导线已闭环' : `导线 ${state.wires.length}/4`, ok: valid },
+      { label: `开关${state.switchClosed ? '闭合' : '断开'}`, ok: state.switchClosed },
+    ];
+
+    if (missingSlots.length) {
+      const names = missingSlots.map((key) => SLOT_CONFIG[key].name).join('、');
+      return {
+        chips,
+        lead: `还有 ${missingSlots.length} 个区域空着：${names}。电路还没有搭起来，水位再高，监控器也不会报警。`,
+        tips: [
+          '回到实验台，把缺少的元件安装好。',
+          '如果不确定选哪个零件，可以看看每个区域下方的小提示。',
+        ],
+      };
+    }
+
+    const shortcut = state.wires.find((wire) => terminalOwner(wire.a) === terminalOwner(wire.b));
+    if (shortcut) {
+      const owner = terminalOwner(shortcut.a);
+      const comp = COMPONENTS[owner];
+      const isBattery = owner === 'battery';
+      return {
+        chips,
+        lead: isBattery
+          ? '电池的正极和负极被同一根导线直接连在一起了！这会造成短路，电流不经过蜂鸣器，监控器不会报警。'
+          : `有一根导线把${comp.name}的两个接线柱直接连在了一起，电流走了“捷径”，没有经过整个电路。`,
+        tips: [
+          isBattery ? '短路时电池会发热，一定要避免。' : '每个元件的两个接线柱应该分别通向其他元件，而不是互相连接。',
+          '点一下那根导线把它拆掉，再重新连接。',
+        ],
+      };
+    }
+
+    if (!valid) {
+      const missing = SLOT_KEYS
+        .filter((key) => (countEndpointsByComponent().get(key) || 0) < 2)
+        .map((key) => COMPONENTS[key].name);
+
+      if (state.wires.length === 0) {
+        return {
+          chips,
+          lead: '四个元件都安装好了，但还没有连接导线。没有闭合的电路，电流无法通过蜂鸣器。',
+          tips: [
+            '四个元件要像手拉手一样首尾相连，每个元件的两个接线柱都要接一根导线。',
+            '从一个接线柱拖到另一个空接线柱，或依次点两个接线柱，就能连好一根导线。',
+          ],
+        };
+      }
+
+      if (state.wires.length < 4) {
+        const missingText = missing.length ? `还有「${missing.join('」「')}」没有完全接入电路。` : '';
+        return {
+          chips,
+          lead: `导线还没有连完（${state.wires.length}/4 根）。${missingText}电流还不能走完一圈。`,
+          tips: [
+            '每个元件都要用到两个接线柱，四个元件一共需要 4 根导线。',
+            '点一下接错的导线可以把它拆掉，再重新连接。',
+          ],
+        };
+      }
+
+      return {
+        chips,
+        lead: '4 根导线都用上了，但它们没有把四个元件围成一个完整的圈，电流走不通。',
+        tips: [
+          '点一下接错的导线可以把它拆掉。',
+          '检查每个元件：它的两个接线柱要分别通向另外两个不同的元件。',
+        ],
+      };
+    }
+
+    if (!state.switchClosed) {
+      return {
+        chips,
+        lead: '导线已经连成了完整的电路，但开关还处于断开状态，电流不能通过。',
+        tips: [
+          '点一下实验台上的开关，让它闭合。',
+          '闭合后再点“开始水位模拟”，看看监控器会不会报警。',
+        ],
+      };
+    }
+
+    return {
+      chips,
+      lead: '电路已经接通，但监控器还是没有报警。再检查一下各个接线柱是否连接牢固。',
+      tips: [
+        '点一下导线拆掉后重新连接，确保每个接线柱只接一根导线。',
+        '如果还是不行，可以点“重新开始”从头再拼一次。',
+      ],
+    };
+  }
+
+  /* ========================================================================
+     五、界面渲染
+     ======================================================================== */
+
+  function renderParts() {
+    dom.partsGrid.innerHTML = PART_ORDER.map((partId) => {
+      const comp = COMPONENTS[partId];
+      return `<button class="part-card part-card--${partId}" type="button" data-part="${partId}" draggable="false" aria-pressed="false" aria-label="${comp.name}：${comp.desc}。拖到实验台，或点击选中后再点击区域安装。">
+        <span class="part-art">${ART_MAP[partId]()}</span>
+        <span class="part-info"><strong>${comp.name}</strong><small>${comp.desc}</small></span>
+        <span class="part-mark" aria-hidden="true">${iconSVG('i-check')}</span>
+        <span class="part-used-tag" aria-hidden="true">已安装</span>
+      </button>`;
+    }).join('');
+  }
+
+  function emptySlotHTML(slotKey) {
+    const cfg = SLOT_CONFIG[slotKey];
+    const selected = state.selectedPart ? COMPONENTS[state.selectedPart] : null;
+    const actionText = selected ? '点击安装已选零件' : '请从零件盒拖入或点选零件';
+    return `<button class="slot-place" type="button" data-place-slot="${slotKey}" aria-label="${cfg.name}，空，${cfg.hint}。${actionText}">
+      <span class="slot-head">
+        <span class="slot-chip"><span class="slot-no">${cfg.no}</span>${cfg.name}</span>
+      </span>
+      <span class="slot-empty">
+        <span class="slot-ghost-icon">${iconSVG(cfg.icon)}</span>
+        <span class="slot-empty-text">拖入元件<small>${cfg.hint}</small></span>
+      </span>
+    </button>`;
+  }
+
+  function switchStageHTML() {
+    const closed = state.switchClosed;
+    return `<button class="switch-toggle${closed ? ' is-closed' : ''}" type="button" data-action="toggle-switch" aria-pressed="${closed}" aria-label="${closed ? '开关已闭合，点击断开' : '开关已断开，点击闭合'}">
+      ${switchArt()}
+      <span class="switch-tag">${closed ? `${iconSVG('i-check')}已闭合` : '已断开'}</span>
+    </button>`;
+  }
+
+  function filledSlotHTML(slotKey) {
+    const comp = state.slots[slotKey];
+    const cfg = COMPONENTS[comp];
+    const slotCfg = SLOT_CONFIG[slotKey];
+    let stage = '';
+    if (comp === 'tank') stage = tankStageHTML();
+    else if (comp === 'switch') stage = switchStageHTML();
+    else stage = `<div class="comp-art">${ART_MAP[comp]()}</div>`;
+
+    let terminalsHTML = '';
+    if (allPlaced()) {
+      terminalsHTML = cfg.terminals.map((label, index) => {
+        const id = `${comp}:${index}`;
+        return `<button class="terminal terminal--${index === 0 ? 'left' : 'right'}" type="button" data-terminal="${id}" aria-label="${cfg.terminalAria[index]}，空" aria-pressed="false"><span>${label}</span></button>`;
+      }).join('');
+    }
+
+    return `<div class="slot-head">
+        <span class="slot-chip"><span class="slot-no">${slotCfg.no}</span>${slotCfg.name}</span>
+        <button class="slot-remove" type="button" data-remove="${slotKey}" aria-label="取下${cfg.name}" title="取下${cfg.name}">${iconSVG('i-close')}</button>
+      </div>
+      <div class="slot-stage">${stage}</div>
+      ${terminalsHTML}`;
+  }
+
+  function renderAllSlots() {
+    SLOT_KEYS.forEach((slotKey) => {
+      const el = dom.slots[slotKey];
+      const comp = state.slots[slotKey];
+      el.classList.toggle('filled', !!comp);
+      el.classList.toggle('empty', !comp);
+      el.innerHTML = comp ? filledSlotHTML(slotKey) : emptySlotHTML(slotKey);
+    });
+    updateSwitchUI();
+    syncTankVisual();
+    updateTerminals();
+    syncAlarmVisuals();
+  }
+
+  function updateParts() {
+    dom.partsGrid.querySelectorAll('.part-card').forEach((card) => {
+      const partId = card.dataset.part;
+      const used = isPartUsed(partId);
+      const selected = state.selectedPart === partId && !used;
+      card.classList.toggle('is-used', used);
+      card.classList.toggle('is-selected', selected);
+      card.disabled = used || state.sim.running;
+      card.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+  }
+
+  function updateSelectionClasses() {
+    dom.appShell.classList.toggle('has-selected-part', !!state.selectedPart);
+    dom.appShell.classList.toggle('has-selected-terminal', !!state.selectedTerminal);
+  }
+
+  function updateEmptySlotLabels() {
+    dom.bench.querySelectorAll('.slot-place').forEach((btn) => {
+      const slotKey = btn.dataset.placeSlot;
+      const cfg = SLOT_CONFIG[slotKey];
+      const selected = state.selectedPart ? COMPONENTS[state.selectedPart] : null;
+      const actionText = selected ? `已选中${selected.name}，点击或按回车尝试安装` : '请从零件盒拖入或点选零件';
+      btn.setAttribute('aria-label', `${cfg.name}，空，${cfg.hint}。${actionText}`);
+    });
+  }
+
+  function updateSwitchUI() {
+    const btn = dom.slots.switch.querySelector('.switch-toggle');
+    if (!btn) return;
+    const closed = state.switchClosed;
+    btn.classList.toggle('is-closed', closed);
+    btn.setAttribute('aria-pressed', String(closed));
+    btn.setAttribute('aria-label', closed ? '开关已闭合，点击断开' : '开关已断开，点击闭合');
+    const tag = btn.querySelector('.switch-tag');
+    if (tag) tag.innerHTML = closed ? `${iconSVG('i-check')}已闭合` : '已断开';
+  }
+
+  function updateTerminals() {
+    if (!allPlaced()) return;
+    const occupied = getOccupiedSet();
+    const selected = state.selectedTerminal;
+    const hover = state.hoverTerminal;
+    const draggingStart = termDrag && termDrag.active ? termDrag.id : null;
+    dom.bench.querySelectorAll('.terminal').forEach((el) => {
+      const id = el.dataset.terminal;
+      const isOccupied = occupied.has(id);
+      el.classList.toggle('is-connected', isOccupied);
+      el.classList.toggle('is-selected', selected === id);
+      el.classList.toggle('is-wire-target', hover === id && draggingStart !== id);
+      el.classList.toggle('is-wire-start', draggingStart === id);
+      el.setAttribute('aria-pressed', selected === id ? 'true' : 'false');
+      const comp = COMPONENTS[terminalOwner(id)];
+      const idx = terminalIndex(id);
+      let label = comp.terminalAria[idx];
+      label += isOccupied ? '，已连接导线' : '，空';
+      if (selected === id) label += '，已选中，请再点击另一个空接线柱';
+      el.setAttribute('aria-label', label);
+    });
+  }
+
+  function syncTankVisual() {
+    const tankWater = dom.slots.tank.querySelector('[data-tank-water]');
+    if (!tankWater) return;
+    const pct = clamp(state.water, 0, 100);
+    tankWater.style.height = `${pct}%`;
+    tankWater.classList.toggle('has-water', pct > 0.4);
+  }
+
+  function syncAlarmVisuals() {
+    SLOT_KEYS.forEach((key) => {
+      dom.slots[key].classList.toggle('is-alarming', state.alarmOn && (key === 'tank' || key === 'buzzer'));
+    });
+    dom.slots.tank.classList.toggle('is-conducting', state.alarmOn);
+    dom.wiresLayer.classList.toggle('is-live', state.alarmOn);
+    dom.benchColumn.classList.toggle('is-alarming', state.alarmOn);
+  }
+
+  function paintWater() {
+    const pct = clamp(Math.round(state.water), 0, 100);
+    setText(dom.waterValue, String(pct));
+    const value = String(pct);
+    if (dom.waterSlider.value !== value) dom.waterSlider.value = value;
+    dom.waterSlider.style.setProperty('--fill', `${pct}%`);
+    dom.waterSlider.setAttribute('aria-valuetext', `水位 ${pct}%`);
+    syncTankVisual();
+  }
+
+  /* ========================================================================
+     六、状态栏、步骤与操作引导
+     ======================================================================== */
+
+  function computeLiveStatus() {
+    const count = placedCount();
+    const valid = isCircuitValid();
+    const pct = Math.round(state.water);
+    if (state.sim.running) {
+      if (state.alarmOn) return { text: '警报响起！', state: 'alarm' };
+      return { text: `水位上升中 ${pct}%`, state: 'testing' };
+    }
+    if (state.alarmOn) return { text: '警报响起！', state: 'alarm' };
+    if (!allPlaced()) {
+      if (count === 0) return { text: '等待拼装', state: 'idle' };
+      return { text: `已安装 ${count}/4 个元件`, state: 'assembling' };
+    }
+    if (!valid) {
+      if (state.wires.length === 0) return { text: '待连接导线', state: 'wiring' };
+      return { text: `已连接 ${state.wires.length}/4 根导线`, state: 'wiring' };
+    }
+    if (!state.switchClosed) return { text: '开关断开', state: 'paused' };
+    return { text: `准备就绪 · 水位 ${pct}%`, state: 'ready' };
+  }
+
+  function updateLiveStatus() {
+    const info = computeLiveStatus();
+    if (dom.liveStatus.dataset.state !== info.state) dom.liveStatus.dataset.state = info.state;
+    setText(dom.liveStatusText, info.text);
+    updateMonitorScreen();
+  }
+
+  function updateMonitorScreen() {
+    if (!dom.monitorDisplay) return;
+    const pct = clamp(Math.round(state.water), 0, 100);
+    setText(dom.monitorLevel, String(pct));
+    if (dom.monitorFill) dom.monitorFill.style.width = `${pct}%`;
+
+    const placedAll = allPlaced();
+    const valid = isCircuitValid();
+    let mode = 'idle';
+    let label = '待组装';
+    if (state.alarmOn) {
+      mode = 'alarm';
+      label = '警报！';
+    } else if (state.sim.running) {
+      mode = 'active';
+      label = '模拟中';
+    } else if (placedAll && valid) {
+      if (state.switchClosed) {
+        mode = 'active';
+        label = '监测中';
+      } else {
+        mode = 'ready';
+        label = '待机';
+      }
+    } else if (placedAll) {
+      label = '接线中';
+    }
+
+    if (dom.monitorDisplay.dataset.mode !== mode) dom.monitorDisplay.dataset.mode = mode;
+    setText(dom.monitorStatus, label);
+
+    if (dom.deviceControls) {
+      dom.deviceControls.dataset.power = placedAll ? 'on' : 'off';
+      dom.deviceControls.dataset.signal = placedAll && valid && state.switchClosed ? 'on' : 'off';
+      dom.deviceControls.dataset.alarm = state.alarmOn ? 'on' : 'off';
+    }
+  }
+
+  function setStep(n, status, stateHTML, description) {
+    const step = dom.steps[n];
+    step.el.classList.toggle('is-done', status === 'done');
+    step.el.classList.toggle('is-current', status === 'current');
+    step.el.classList.toggle('is-pending', status === 'pending');
+    const numHTML = status === 'done' ? iconSVG('i-check') : String(n);
+    if (step.num.dataset.html !== numHTML) {
+      step.num.innerHTML = numHTML;
+      step.num.dataset.html = numHTML;
+    }
+    if (step.state.dataset.html !== stateHTML) {
+      step.state.innerHTML = stateHTML;
+      step.state.dataset.html = stateHTML;
+    }
+    setText(step.text, description);
+  }
+
+  function updateSteps() {
+    const count = placedCount();
+    const valid = isCircuitValid();
+    const placedAll = allPlaced();
+
+    if (placedAll) {
+      setStep(1, 'done', iconSVG('i-check'), '4 个元件全部安装到位');
+    } else {
+      setStep(
+        1,
+        'current',
+        `${count}/4`,
+        count ? `已安装 ${count}/4 个，继续加油` : '把需要的 4 个零件拖到实验台',
+      );
+    }
+
+    if (valid) {
+      setStep(2, 'done', iconSVG('i-check'), '导线把四个元件连成了一个圈');
+    } else if (placedAll) {
+      let text = '拖动接线柱，把元件首尾相连';
+      if (state.wires.length > 0 && state.wires.length < 4) {
+        text = `已连接 ${state.wires.length}/4 根，还差 ${4 - state.wires.length} 根`;
+      } else if (state.wires.length === 4) {
+        text = '导线还没围成一圈，检查并重连';
+      }
+      setStep(2, 'current', `${state.wires.length}/4`, text);
+    } else {
+      setStep(2, 'pending', '0/4', '安装好 4 个元件后开始接线');
+    }
+
+    if (state.completed) {
+      setStep(3, 'done', iconSVG('i-check'), '成功！水位到警戒线时自动报警');
+    } else if (valid) {
+      let text = '导线已连好，闭合开关再测试';
+      if (state.alarmOn) text = '监控器正在报警！';
+      else if (state.switchClosed) text = '准备就绪，调高水位或开始模拟';
+      setStep(3, 'current', '进行中', text);
+    } else {
+      setStep(3, 'pending', '待测试', '电路接通后，用变化的水位来检验');
+    }
+  }
+
+  function updateProgressBadge() {
+    const done = [allPlaced(), isCircuitValid(), state.completed].filter(Boolean).length;
+    setText(dom.progressBadge, `${done}/3 完成`);
+    dom.progressBadge.classList.toggle('is-complete', done === 3);
+  }
+
+  function getCoachMessage() {
+    if (state.sim.running) {
+      if (state.alarmOn) return '水位碰到两根探针，电流通过水，监控器报警啦！';
+      return '水位正在上升，注意观察探针和监控器…';
+    }
+    if (partDrag && partDrag.active) {
+      const comp = COMPONENTS[partDrag.partId];
+      return `把「${comp.name}」拖到正确的区域上再松手。`;
+    }
+    if (termDrag && termDrag.active) {
+      return '拖到另一个空接线柱上松开，就能连好一根导线。';
+    }
+    if (state.selectedPart) {
+      const comp = COMPONENTS[state.selectedPart];
+      if (comp.usable) return `已选中「${comp.name}」。点击实验台上合适的虚线区域就能安装。`;
+      return `已选中「${comp.name}」。先想一想：它是这个电路需要的零件吗？`;
+    }
+    if (state.selectedTerminal) {
+      return '已选中一个接线柱。再点击另一个空接线柱，就能连上一根导线。';
+    }
+    const count = placedCount();
+    if (count === 0) return '从零件盒里拖一个零件到实验台的虚线区域吧！';
+    if (count < 4) return `还差 ${4 - count} 个元件。想一想：每个区域分别需要什么零件？`;
+    if (!isCircuitValid()) {
+      if (state.wires.length === 0) return '拖动元件旁的接线柱，把四个元件首尾相连成一个圈。';
+      if (state.wires.length < 4) return `已连接 ${state.wires.length}/4 根导线。每个元件的两个接线柱都要用到哦。`;
+      return '导线还没有围成一个完整的圈。点一下导线可以拆掉重连。';
+    }
+    if (!state.switchClosed) return '导线连好啦！点一下实验台上的开关，让它闭合。';
+    if (state.alarmOn) return '水位碰到两根探针，电流通过水，监控器报警啦！';
+    if (state.water > 0) return '继续调高水位，看看它到达警戒线时监控器会不会报警。';
+    return '准备就绪！拖动水位条，或点击“开始水位模拟”检验一下吧。';
+  }
+
+  function updateCoach() {
+    setText(dom.coachText, getCoachMessage());
+  }
+
+  function updateControls() {
+    const running = state.sim.running;
+    dom.appShell.classList.toggle('is-simulating', running);
+    dom.waterSlider.disabled = running;
+    dom.simulateBtn.disabled = running;
+    dom.simulateBtn.classList.toggle('is-running', running);
+    setText(dom.simulateBtnText, running ? '水位上升中…' : '开始水位模拟');
+    dom.resetWaterBtn.disabled = running || state.water <= 0;
+    dom.simulateBtn.setAttribute('aria-label', running ? '水位正在上升' : '开始水位模拟');
+  }
+
+  function refreshUI() {
+    updateSelectionClasses();
+    updateParts();
+    updateControls();
+    updateLiveStatus();
+    updateSteps();
+    updateProgressBadge();
+    updateCoach();
+    updateTerminals();
+    updateEmptySlotLabels();
+  }
+
+  function clearPreview() {
+    if (dom.wirePreviewLayer.firstChild) dom.wirePreviewLayer.innerHTML = '';
+  }
+
+  function clearSelectionsSilent() {
+    state.selectedPart = null;
+    state.selectedTerminal = null;
+    state.hoverTerminal = null;
+    clearPreview();
+  }
+
+  function clearSelections() {
+    clearSelectionsSilent();
+    updateSelectionClasses();
+    updateParts();
+    updateTerminals();
+    updateCoach();
+    updateEmptySlotLabels();
+  }
+
+  /* ========================================================================
+     七、导线绘制
+     ======================================================================== */
+
+  function benchOrigin() {
+    const rect = dom.bench.getBoundingClientRect();
+    return {
+      left: rect.left + dom.bench.clientLeft,
+      top: rect.top + dom.bench.clientTop,
+      width: dom.bench.clientWidth,
+      height: dom.bench.clientHeight,
+    };
+  }
+
+  function terminalPoint(id) {
+    if (!isTerminalId(id)) return null;
+    const el = dom.bench.querySelector(`.terminal[data-terminal="${id}"]`);
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    const origin = benchOrigin();
+    return {
+      x: rect.left + rect.width / 2 - origin.left,
+      y: rect.top + rect.height / 2 - origin.top,
+    };
+  }
+
+  function buildCurve(p1, side1, p2, side2) {
+    const origin = benchOrigin();
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const dist = Math.hypot(dx, dy);
+    const bend = clamp(dist * 0.36, 26, 86);
+    const padX = 15;
+    const padY = 12;
+    const c1x = clamp(p1.x + side1 * bend, padX, Math.max(padX, origin.width - padX));
+    const c1y = clamp(p1.y, padY, Math.max(padY, origin.height - padY));
+    const c2x = clamp(p2.x + side2 * bend, padX, Math.max(padX, origin.width - padX));
+    const c2y = clamp(p2.y, padY, Math.max(padY, origin.height - padY));
+    return `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+
+  function wirePath(a, b) {
+    const p1 = terminalPoint(a);
+    const p2 = terminalPoint(b);
+    if (!p1 || !p2) return '';
+    return buildCurve(p1, terminalSide(a), p2, terminalSide(b));
+  }
+
+  function renderWires() {
+    if (!state.wires.length) {
+      dom.wiresLayer.innerHTML = '';
+      return;
+    }
+    dom.wiresLayer.innerHTML = state.wires.map((wire) => {
+      const d = wirePath(wire.a, wire.b);
+      if (!d) return '';
+      return `<g class="wire" data-wire="${wire.id}">
+        <path class="wire-shadow" d="${d}"/>
+        <path class="wire-base" d="${d}"/>
+        <path class="wire-flow" d="${d}"/>
+        <path class="wire-hit" d="${d}"><title>点击拆除这根导线</title></path>
+      </g>`;
+    }).join('');
+  }
+
+  function fitWires() {
+    if (!state.wires.length) return;
+    state.wires.forEach((wire) => {
+      const group = dom.wiresLayer.querySelector(`.wire[data-wire="${wire.id}"]`);
+      if (!group) return;
+      const d = wirePath(wire.a, wire.b);
+      if (!d) return;
+      group.querySelectorAll('path').forEach((path) => path.setAttribute('d', d));
+    });
+  }
+
+  function scheduleWiresFit() {
+    if (wireFitRaf) return;
+    wireFitRaf = window.requestAnimationFrame(() => {
+      wireFitRaf = 0;
+      fitWires();
+    });
+  }
+
+  function renderTermPreview(startId, clientX, clientY, targetId) {
+    const p1 = terminalPoint(startId);
+    if (!p1) {
+      clearPreview();
+      return;
+    }
+    let pathD = '';
+    let end = null;
+    if (targetId) {
+      const p2 = terminalPoint(targetId);
+      if (p2) {
+        pathD = buildCurve(p1, terminalSide(startId), p2, terminalSide(targetId));
+        end = p2;
+      }
+    }
+    if (!pathD) {
+      const origin = benchOrigin();
+      const p2 = { x: clientX - origin.left, y: clientY - origin.top };
+      const side = terminalSide(startId);
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      const bend = clamp(dist * 0.32, 24, 80);
+      const c1x = clamp(p1.x + side * bend, 15, Math.max(15, origin.width - 15));
+      const c1y = clamp(p1.y, 12, Math.max(12, origin.height - 12));
+      pathD = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} C ${c1x.toFixed(1)} ${c1y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)} ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+      end = p2;
+    }
+    const dot = targetId ? '' : `<circle class="preview-dot" cx="${end.x.toFixed(1)}" cy="${end.y.toFixed(1)}" r="5"/>`;
+    dom.wirePreviewLayer.innerHTML = `<path class="preview-path" d="${pathD}"/>${dot}`;
+  }
+
+  /* ========================================================================
+     八、轻提示、彩纸与弹窗
+     ======================================================================== */
+
+  function showToast(message, type = 'info', duration = 2600) {
+    window.clearTimeout(toastShowTimer);
+    window.clearTimeout(toastHideTimer);
+    dom.toast.dataset.type = type;
+    let iconName = 'i-spark';
+    if (type === 'success') iconName = 'i-check';
+    else if (type === 'warn' || type === 'error') iconName = 'i-alert';
+    dom.toastIcon.innerHTML = iconSVG(iconName);
+    setText(dom.toastText, message);
+    dom.toast.hidden = false;
+    dom.toast.classList.remove('is-show');
+    void dom.toast.offsetWidth;
+    dom.toast.classList.add('is-show');
+    toastShowTimer = window.setTimeout(() => {
+      dom.toast.classList.remove('is-show');
+      toastHideTimer = window.setTimeout(() => {
+        dom.toast.hidden = true;
+      }, 250);
+    }, duration);
+  }
+
+  function launchConfetti(count = 64) {
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+    window.clearTimeout(confettiTimer);
+    dom.confettiLayer.innerHTML = '';
+    const colors = ['#e85f3b', '#ffc857', '#0f7f88', '#57c6d9', '#ffffff', '#138567', '#f0894d', '#8de3c3'];
+    const fragment = document.createDocumentFragment();
+    for (let i = 0; i < count; i += 1) {
+      const piece = document.createElement('i');
+      piece.className = 'confetti-piece';
+      const width = 6 + Math.random() * 8;
+      const height = 8 + Math.random() * 12;
+      const shape = Math.random();
+      piece.style.setProperty('--x', `${(Math.random() * 100).toFixed(1)}%`);
+      piece.style.setProperty('--w', `${width.toFixed(1)}px`);
+      piece.style.setProperty('--h', `${(shape > 0.78 ? width : height).toFixed(1)}px`);
+      piece.style.setProperty('--radius', shape > 0.78 ? '50%' : shape > 0.55 ? '1px' : '2px');
+      piece.style.setProperty('--color', colors[Math.floor(Math.random() * colors.length)]);
+      piece.style.setProperty('--delay', `${(Math.random() * 0.45).toFixed(2)}s`);
+      piece.style.setProperty('--dur', `${(2.1 + Math.random() * 1.4).toFixed(2)}s`);
+      piece.style.setProperty('--drift', `${((Math.random() * 2 - 1) * 140).toFixed(0)}px`);
+      piece.style.setProperty('--spin', `${(Math.random() * 900 - 450).toFixed(0)}deg`);
+      fragment.appendChild(piece);
+    }
+    dom.confettiLayer.appendChild(fragment);
+    confettiTimer = window.setTimeout(() => {
+      dom.confettiLayer.innerHTML = '';
+    }, 4300);
+  }
+
+  function setShellInert(inert) {
+    if (inert) dom.appShell.setAttribute('inert', '');
+    else dom.appShell.removeAttribute('inert');
+  }
+
+  function openModal({ html, type = 'info', wide = false, onClose = null }) {
+    const wasOpen = modalInfo.open;
+    if (!wasOpen) {
+      modalInfo.prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+    modalInfo.open = true;
+    modalInfo.type = type;
+    modalInfo.onClose = typeof onClose === 'function' ? onClose : null;
+    dom.modalContent.innerHTML = html;
+    dom.modalCard.classList.toggle('modal-card--wide', !!wide);
+    dom.modal.hidden = false;
+    void dom.modal.offsetWidth;
+    dom.modal.classList.add('is-open');
+    setShellInert(true);
+    document.body.classList.add('modal-open');
+    const focusTarget = dom.modalContent.querySelector('[data-autofocus]')
+      || dom.modalCard.querySelector('.modal-close')
+      || dom.modalCard;
+    window.requestAnimationFrame(() => {
+      if (modalInfo.open) focusTarget.focus({ preventScroll: true });
+    });
+  }
+
+  function closeModal() {
+    if (!modalInfo.open) return;
+    const info = modalInfo;
+    modalInfo.open = false;
+    dom.modal.classList.remove('is-open');
+    dom.modal.hidden = true;
+    setShellInert(false);
+    document.body.classList.remove('modal-open');
+    modalInfo.onClose = null;
+    if (info.prevFocus && document.contains(info.prevFocus) && typeof info.prevFocus.focus === 'function') {
+      info.prevFocus.focus({ preventScroll: true });
+    }
+    if (typeof info.onClose === 'function') info.onClose();
+  }
+
+  function trapFocus(event) {
+    const nodes = Array.from(dom.modalCard.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+      .filter((el) => !el.disabled && el.getClientRects().length > 0);
+    if (!nodes.length) {
+      event.preventDefault();
+      dom.modalCard.focus();
+      return;
+    }
+    const first = nodes[0];
+    const last = nodes[nodes.length - 1];
+    const active = document.activeElement;
+    if (!dom.modalCard.contains(active)) {
+      event.preventDefault();
+      first.focus();
+      return;
+    }
+    if (event.shiftKey) {
+      if (active === first || active === dom.modalCard) {
+        event.preventDefault();
+        last.focus();
+      }
+    } else if (active === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  function openHelpModal() {
+    const html = `
+      <div class="modal-art modal-art--small" aria-hidden="true"><span class="help-badge">${iconSVG('i-help')}</span></div>
+      <p class="modal-kicker">HOW TO PLAY</p>
+      <h2 class="modal-title" id="modalTitle">玩法说明 &amp; 科学原理</h2>
+      <div class="help-content">
+        <div class="help-section">
+          <h3>${iconSVG('i-spark')}三步完成实验</h3>
+          <ol class="help-steps">
+            <li class="help-step">
+              <span class="help-num">1</span>
+              <p><b>安装元件：</b>从零件盒里把零件拖到实验台，或者先点选零件、再点虚线区域。4 个区域都要安装正确的零件。</p>
+            </li>
+            <li class="help-step">
+              <span class="help-num">2</span>
+              <p><b>连接导线：</b>元件装好后，每个元件旁会出现两个接线柱。从一个接线柱拖到另一个空接线柱，或依次点两个接线柱，就能连好一根导线。点一下导线可以拆除重连。</p>
+            </li>
+            <li class="help-step">
+              <span class="help-num">3</span>
+              <p><b>闭合开关并测试：</b>点一下实验台上的开关让它闭合，再拖动水位条或点“开始水位模拟”。水位到达 78% 时，看看监控器会不会报警。</p>
+            </li>
+          </ol>
+        </div>
+        <div class="help-section">
+          <h3>${iconSVG('i-bulb')}水位监控器为什么会报警？</h3>
+          <p>水能导电。水位升到警戒线时，两根探针同时被水淹没，电流就能从水里通过，把整个电路接通，蜂鸣器于是发出声音。</p>
+          <p class="help-formula">电池 → 探针 A → 水 → 探针 B → 蜂鸣器 → 开关 → 电池</p>
+          <p>水位低于警戒线时，探针之间没有水，电路是断开的，监控器就不会报警。</p>
+        </div>
+        <div class="help-section">
+          <h3>${iconSVG('i-alert')}安全提醒</h3>
+          <div class="help-callout">${iconSVG('i-alert')}<span>本实验只能使用电池等安全电源。千万不要用家里插座里的电做实验！</span></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-teal" type="button" data-modal-action="help-close" data-autofocus>我知道啦</button>
+      </div>`;
+    openModal({ html, type: 'help', wide: true });
+  }
+
+  function showSuccessModal() {
+    const html = `
+      <div class="modal-art result-art--success" aria-hidden="true">${successArtHTML()}</div>
+      <p class="modal-kicker">MISSION COMPLETE · 拼装成功</p>
+      <h2 class="modal-title" id="modalTitle">水位监控器报警啦！</h2>
+      <p class="modal-lead">当水位到达 <strong>78%</strong> 的警戒线，水同时碰到两根探针，电流沿着闭合电路通过蜂鸣器，警报就响起来了。</p>
+      <div class="formula-card" aria-label="电流路径">
+        <span>电池</span><span class="arrow">→</span><span>探针 A</span><span class="arrow">→</span><span class="water-step">水</span><span class="arrow">→</span><span>探针 B</span><span class="arrow">→</span><span>蜂鸣器</span><span class="arrow">→</span><span>开关</span><span class="arrow">→</span><span>电池</span>
+      </div>
+      <p class="modal-note">想一想：如果把水位降到警戒线以下，或者断开开关，电路会发生什么变化？</p>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" data-modal-action="retest" data-autofocus>再测一次</button>
+        <button class="btn btn-secondary" type="button" data-modal-action="observe">继续观察</button>
+      </div>`;
+    openModal({ html, type: 'success' });
+  }
+
+  function showFailureModal(diag) {
+    const chipsHTML = diag.chips.map((chip) => `<span class="diag-chip ${chip.ok ? 'is-ok' : 'is-bad'}">${iconSVG(chip.ok ? 'i-check' : 'i-close')}${chip.label}</span>`).join('');
+    const tipsHTML = diag.tips.map((tip, index) => `<div class="tip-item"><span class="tip-bullet">${index + 1}</span><span>${tip}</span></div>`).join('');
+    const html = `
+      <div class="modal-art result-art--fail" aria-hidden="true">${failArtHTML()}</div>
+      <p class="modal-kicker modal-kicker--danger">再检查一下</p>
+      <h2 class="modal-title" id="modalTitle">水位升高了，监控器却没报警</h2>
+      <div class="modal-chips">${chipsHTML}</div>
+      <p class="modal-lead">${diag.lead}</p>
+      <div class="tips-box">
+        <p class="tips-label">${iconSVG('i-spark')}改进小建议</p>
+        ${tipsHTML}
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-teal" type="button" data-modal-action="fail-close" data-autofocus>回去调整</button>
+        <button class="btn btn-secondary" type="button" data-modal-action="fail-help">看看科学原理</button>
+      </div>`;
+    openModal({ html, type: 'fail' });
+  }
+
+  function openResetConfirmModal() {
+    const hasProgress = placedCount() > 0 || state.wires.length > 0 || state.water > 0 || state.completed || state.switchClosed;
+    if (!hasProgress) {
+      showToast('实验台现在还是空的，先来拼装吧！', 'info', 2200);
+      return;
+    }
+    const html = `
+      <div class="modal-art modal-art--small" aria-hidden="true"><span class="help-badge help-badge--warn">${iconSVG('i-reset')}</span></div>
+      <p class="modal-kicker modal-kicker--danger">清空重装</p>
+      <h2 class="modal-title" id="modalTitle">要清空所有拼装吗？</h2>
+      <p class="modal-lead">所有已安装的元件、导线和水位都会恢复到初始状态，这一步不能撤销。</p>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" type="button" data-modal-action="cancel-reset" data-autofocus>再想想</button>
+        <button class="btn btn-primary" type="button" data-modal-action="confirm-reset">清空重装</button>
+      </div>`;
+    openModal({ html, type: 'confirm' });
+  }
+
+  function handleModalAction(action) {
+    switch (action) {
+      case 'retest':
+        closeModal();
+        resetWater({ silent: true });
+        startSimulation();
+        break;
+      case 'observe':
+      case 'fail-close':
+      case 'help-close':
+      case 'cancel-reset':
+        closeModal();
+        break;
+      case 'fail-help':
+        openHelpModal();
+        break;
+      case 'confirm-reset':
+        closeModal();
+        resetExperiment();
+        break;
+      case 'open-help':
+        openHelpModal();
+        break;
+      default:
+        closeModal();
+        break;
+    }
+  }
+
+  /* ========================================================================
+     九、水位、模拟与任务完成
+     ======================================================================== */
+
+  function maybeCompleteManual() {
+    if (state.sim.running) return;
+    if (!state.alarmOn || state.completed) return;
+    state.completed = true;
+    sound.success();
+    updateLiveStatus();
+    updateSteps();
+    updateProgressBadge();
+    updateCoach();
+    launchConfetti(56);
+    showToast('警报响啦！你拼装成功啦！', 'success', 3200);
+  }
+
+  function syncAlarmState() {
+    const next = isAlarmActive();
+    if (next === state.alarmOn) return false;
+    state.alarmOn = next;
+    syncAlarmVisuals();
+    if (next) sound.startAlarm();
+    else sound.stopAlarm();
+    return true;
+  }
+
+  function setWaterLevel(level, { fromSim = false } = {}) {
+    const next = clamp(Math.round(Number(level) || 0), 0, 100);
+    if (next === state.water) {
+      paintWater();
+      return;
+    }
+    state.water = next;
+    paintWater();
+    const alarmChanged = syncAlarmState();
+    updateLiveStatus();
+    if (!fromSim) updateControls();
+    if (!fromSim || alarmChanged) updateCoach();
+  }
+
+  function resetWater({ silent = false } = {}) {
+    if (state.sim.running) return;
+    if (state.sim.timer) {
+      window.clearTimeout(state.sim.timer);
+      state.sim.timer = 0;
+    }
+    if (state.sim.raf) {
+      window.cancelAnimationFrame(state.sim.raf);
+      state.sim.raf = 0;
+    }
+    state.sim.runId += 1;
+    sound.stopAlarm();
+    setWaterLevel(0, { fromSim: false });
+    updateLiveStatus();
+    updateSteps();
+    updateProgressBadge();
+    updateCoach();
+    updateControls();
+    if (!silent) sound.click();
+  }
+
+  function cancelSimulation() {
+    state.sim.running = false;
+    state.sim.runId += 1;
+    if (state.sim.raf) {
+      window.cancelAnimationFrame(state.sim.raf);
+      state.sim.raf = 0;
+    }
+    if (state.sim.timer) {
+      window.clearTimeout(state.sim.timer);
+      state.sim.timer = 0;
+    }
+  }
+
+  function startSimulation() {
+    if (state.sim.running || modalInfo.open) return;
+    sound.unlock();
+    sound.click();
+    cancelSimulation();
+    const runId = state.sim.runId;
+    state.sim.running = true;
+    state.completed = false;
+    setWaterLevel(0, { fromSim: true });
+    updateControls();
+    updateLiveStatus();
+    updateSteps();
+    updateProgressBadge();
+    updateCoach();
+    const startTime = performance.now();
+    const tick = (now) => {
+      if (runId !== state.sim.runId) return;
+      const t = clamp((now - startTime) / SIM_DURATION, 0, 1);
+      setWaterLevel(Math.round(t * 100), { fromSim: true });
+      if (t < 1) {
+        state.sim.raf = window.requestAnimationFrame(tick);
+      } else {
+        state.sim.raf = 0;
+        updateLiveStatus();
+        updateCoach();
+        state.sim.timer = window.setTimeout(() => {
+          state.sim.timer = 0;
+          if (runId !== state.sim.runId) return;
+          finishSimulation(runId);
+        }, 480);
+      }
+    };
+    state.sim.raf = window.requestAnimationFrame(tick);
+  }
+
+  function finishSimulation(runId) {
+    if (runId !== state.sim.runId) return;
+    state.sim.running = false;
+    state.sim.raf = 0;
+    state.sim.timer = 0;
+    sound.stopAlarm();
+    if (state.alarmOn) {
+      state.completed = true;
+      updateControls();
+      refreshUI();
+      showSuccessModal();
+      sound.success();
+      launchConfetti(72);
+    } else {
+      updateControls();
+      refreshUI();
+      sound.error();
+      showFailureModal(diagnoseFailure());
+    }
+  }
+
+  function resetExperiment() {
+    cancelSimulation();
+    sound.stopAlarm();
+    cleanupPartDrag();
+    cancelTermDrag();
+    state.slots = { battery: null, switch: null, buzzer: null, tank: null };
+    state.wires = [];
+    state.nextWireId = 1;
+    state.switchClosed = false;
+    state.water = 0;
+    state.completed = false;
+    state.alarmOn = false;
+    state.selectedPart = null;
+    state.selectedTerminal = null;
+    state.hoverTerminal = null;
+    clearPreview();
+    window.clearTimeout(confettiTimer);
+    dom.confettiLayer.innerHTML = '';
+    renderAllSlots();
+    renderWires();
+    scheduleWiresFit();
+    paintWater();
+    syncAlarmVisuals();
+    refreshUI();
+    showToast('实验台已经清空，可以重新开始拼装啦！', 'info', 2600);
+  }
+
+  /* ========================================================================
+     十、拼装、接线与开关操作
+     ======================================================================== */
+
+  function shakeSlot(slotKey) {
+    const el = dom.slots[slotKey];
+    if (!el) return;
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+    window.setTimeout(() => el.classList.remove('shake'), 420);
+  }
+
+  function selectPart(partId) {
+    if (state.sim.running) return;
+    const comp = COMPONENTS[partId];
+    if (!comp || isPartUsed(partId)) return;
+    if (state.selectedPart === partId) {
+      state.selectedPart = null;
+      sound.click();
+      updateSelectionClasses();
+      updateParts();
+      updateCoach();
+      updateEmptySlotLabels();
+      return;
+    }
+    cancelTermDrag();
+    state.selectedPart = partId;
+    state.selectedTerminal = null;
+    sound.select();
+    updateSelectionClasses();
+    updateParts();
+    updateTerminals();
+    updateCoach();
+    updateEmptySlotLabels();
+    showToast(
+      comp.usable
+        ? `已选中「${comp.name}」。点击实验台上对应的虚线区域安装。`
+        : `已选中「${comp.name}」。先想一想，它是这个电路需要的零件吗？`,
+      'info',
+      comp.usable ? 2200 : 2800,
+    );
+  }
+
+  function placePart(partId, slotKey) {
+    if (state.sim.running) return false;
+    const comp = COMPONENTS[partId];
+    if (!comp || !comp.usable) return false;
+    if (state.slots[slotKey]) {
+      showToast('这个区域已经安装好元件啦，想换的话先把它取下来。', 'info', 2400);
+      return false;
+    }
+    if (partId !== slotKey) {
+      sound.error();
+      shakeSlot(slotKey);
+      showToast(wrongDropMessage(partId, slotKey), 'warn', 3200);
+      return false;
+    }
+
+    state.slots[slotKey] = partId;
+    if (slotKey === 'switch') state.switchClosed = false;
+    state.selectedPart = null;
+    state.selectedTerminal = null;
+    state.hoverTerminal = null;
+    state.completed = false;
+    state.wires = state.wires.filter((wire) => terminalOwner(wire.a) !== slotKey && terminalOwner(wire.b) !== slotKey);
+    clearPreview();
+
+    sound.place();
+    renderAllSlots();
+    renderWires();
+    scheduleWiresFit();
+    syncAlarmState();
+    refreshUI();
+
+    if (allPlaced()) {
+      showToast('四个元件安装完成！拖动接线柱，把它们连成一圈吧。', 'success', 3200);
+    } else {
+      showToast(`「${comp.name}」安装成功！`, 'success', 1700);
+    }
+    return true;
+  }
+
+  function removePart(slotKey) {
+    if (state.sim.running) return;
+    const compId = state.slots[slotKey];
+    if (!compId) return;
+    const comp = COMPONENTS[compId];
+    const hadWires = state.wires.length > 0;
+    state.slots[slotKey] = null;
+    if (slotKey === 'switch') state.switchClosed = false;
+    state.wires = [];
+    state.completed = false;
+    state.selectedPart = null;
+    state.selectedTerminal = null;
+    state.hoverTerminal = null;
+    clearPreview();
+    sound.remove();
+    renderAllSlots();
+    renderWires();
+    scheduleWiresFit();
+    syncAlarmState();
+    refreshUI();
+    showToast(
+      hadWires
+        ? `已取下「${comp.name}」，导线也一起拆掉啦。`
+        : `已取下「${comp.name}」，把它放回零件盒了。`,
+      'info',
+      2400,
+    );
+  }
+
+  function connectTerminals(a, b) {
+    if (state.sim.running) return false;
+    if (!isTerminalId(a) || !isTerminalId(b) || a === b) return false;
+    if (!allPlaced()) return false;
+    const occupied = getOccupiedSet();
+    if (occupied.has(a) || occupied.has(b)) {
+      showToast('每个接线柱只能连接一根导线哦。', 'info', 2400);
+      return false;
+    }
+    if (state.wires.length >= 4) {
+      showToast('四个元件连成一圈只需要 4 根导线，先拆掉一根再连吧。', 'warn', 2600);
+      return false;
+    }
+
+    state.wires.push({ id: state.nextWireId, a, b });
+    state.nextWireId += 1;
+    state.selectedTerminal = null;
+    state.selectedPart = null;
+    state.completed = false;
+    sound.wire();
+    updateSelectionClasses();
+    updateParts();
+    updateTerminals();
+    renderWires();
+    scheduleWiresFit();
+    syncAlarmState();
+    updateLiveStatus();
+    updateSteps();
+    updateProgressBadge();
+    updateCoach();
+
+    const ownerA = terminalOwner(a);
+    const ownerB = terminalOwner(b);
+    if (ownerA === ownerB) {
+      if (ownerA === 'battery') {
+        showToast('短路警告：电池的正负极不能直接用导线连在一起！点一下导线可以拆除。', 'warn', 3600);
+      } else {
+        showToast('注意：这根导线把同一个元件的两端连在了一起，电流会走“捷径”。', 'warn', 3200);
+      }
+    } else if (state.wires.length === 4) {
+      if (isCircuitValid()) {
+        showToast('4 根导线连成了一个完整的圈，太棒了！', 'success', 2600);
+      } else {
+        showToast('4 根导线都用上了，但它们还没有围成一个圈，检查一下连接顺序吧。', 'warn', 3200);
+      }
+    }
+
+    maybeCompleteManual();
+    return true;
+  }
+
+  function removeWire(wireId) {
+    if (state.sim.running) return;
+    const index = state.wires.findIndex((wire) => wire.id === wireId);
+    if (index < 0) return;
+    state.wires.splice(index, 1);
+    state.completed = false;
+    state.selectedPart = null;
+    state.selectedTerminal = null;
+    state.hoverTerminal = null;
+    clearPreview();
+    sound.remove();
+    updateTerminals();
+    renderWires();
+    scheduleWiresFit();
+    syncAlarmState();
+    refreshUI();
+    showToast('已拆除这根导线。', 'info', 1800);
+  }
+
+  function toggleSwitch() {
+    if (state.sim.running) return;
+    if (!state.slots.switch) return;
+    state.switchClosed = !state.switchClosed;
+    sound.toggle(state.switchClosed);
+    updateSwitchUI();
+    const alarmChanged = syncAlarmState();
+    updateLiveStatus();
+    updateSteps();
+    updateProgressBadge();
+    updateCoach();
+    if (alarmChanged || !state.switchClosed) {
+      // 让引导文字与当前状态保持同步（例如开关断开导致警报停止）
+      updateCoach();
+    }
+    maybeCompleteManual();
+  }
+
+  function handleSlotPlaceTap(slotKey) {
+    if (state.sim.running) return;
+    if (state.slots[slotKey]) return;
+    if (!state.selectedPart) {
+      sound.click();
+      showToast('先在零件盒里拖一个零件过来，或者点选一个零件再点这里。', 'info', 2500);
+      return;
+    }
+    const partId = state.selectedPart;
+    if (partId === slotKey) {
+      placePart(partId, slotKey);
+    } else {
+      sound.error();
+      shakeSlot(slotKey);
+      showToast(wrongDropMessage(partId, slotKey), 'warn', 3200);
+    }
+  }
+
+  function handleTerminalKeyboard(id) {
+    if (state.sim.running) return;
+    const occupied = getOccupiedSet();
+    if (occupied.has(id)) {
+      showToast('这个接线柱已经接好导线啦。点一下导线可以把它拆掉。', 'info', 2300);
+      return;
+    }
+    if (state.selectedTerminal && state.selectedTerminal !== id) {
+      connectTerminals(state.selectedTerminal, id);
+    } else if (state.selectedTerminal === id) {
+      state.selectedTerminal = null;
+      sound.click();
+      updateSelectionClasses();
+      updateTerminals();
+      updateCoach();
+    } else {
+      state.selectedTerminal = id;
+      state.selectedPart = null;
+      sound.select();
+      updateSelectionClasses();
+      updateParts();
+      updateTerminals();
+      updateCoach();
+    }
+  }
+
+  /* ========================================================================
+     十一、指针拖拽：零件盒 → 实验台
+     ======================================================================== */
+
+  function stopAutoScroll() {
+    if (autoScroll.raf) {
+      window.cancelAnimationFrame(autoScroll.raf);
+      autoScroll.raf = 0;
+    }
+    autoScroll.dir = 0;
+    autoScroll.kind = null;
+  }
+
+  function updateAutoScroll(x, y) {
+    const kind = partDrag && partDrag.active ? 'part' : termDrag && termDrag.active ? 'term' : null;
+    if (!kind) {
+      stopAutoScroll();
+      return;
+    }
+    autoScroll.kind = kind;
+    autoScroll.x = x;
+    autoScroll.y = y;
+    const edge = 64;
+    let dir = 0;
+    if (y < edge && window.scrollY > 0) dir = -1;
+    else if (y > window.innerHeight - edge && window.scrollY + window.innerHeight < document.documentElement.scrollHeight - 1) dir = 1;
+    autoScroll.dir = dir;
+    if (!dir) {
+      if (autoScroll.raf) {
+        window.cancelAnimationFrame(autoScroll.raf);
+        autoScroll.raf = 0;
+      }
+      return;
+    }
+    if (!autoScroll.raf) autoScroll.raf = window.requestAnimationFrame(autoScrollStep);
+  }
+
+  function autoScrollStep() {
+    autoScroll.raf = 0;
+    if (!autoScroll.dir || !autoScroll.kind) return;
+    const before = window.scrollY;
+    window.scrollBy(0, autoScroll.dir * 12);
+    const moved = window.scrollY !== before;
+    if (moved) {
+      if (autoScroll.kind === 'part' && partDrag && partDrag.active) {
+        updatePartDropHover(autoScroll.x, autoScroll.y);
+      }
+      if (autoScroll.kind === 'term' && termDrag && termDrag.active) {
+        updateTermDragAt(autoScroll.x, autoScroll.y, true);
+      }
+    }
+    if (autoScroll.dir && autoScroll.kind) autoScroll.raf = window.requestAnimationFrame(autoScrollStep);
+  }
+
+  function cleanupPartDrag() {
+    const d = partDrag;
+    if (!d) return;
+    partDrag = null;
+    if (d.ghost) d.ghost.remove();
+    if (d.card) d.card.classList.remove('is-dragging-source');
+    document.body.classList.remove('is-dragging');
+    SLOT_KEYS.forEach((key) => dom.slots[key].classList.remove('drag-ok', 'drag-bad', 'drag-blocked'));
+    stopAutoScroll();
+  }
+
+  function cancelPartDrag() {
+    if (!partDrag) return;
+    cleanupPartDrag();
+    updateCoach();
+  }
+
+  function onPartsPointerDown(event) {
+    if (state.sim.running) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const card = event.target.closest ? event.target.closest('.part-card') : null;
+    if (!card || card.disabled) return;
+    const partId = card.dataset.part;
+    if (!partId || isPartUsed(partId)) return;
+    event.preventDefault();
+    partDrag = {
+      partId,
+      card,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      active: false,
+      ghost: null,
+      pointerType: event.pointerType || 'mouse',
+      overSlot: null,
+      overStatus: null,
+    };
+    try {
+      card.setPointerCapture(event.pointerId);
+    } catch (err) {
+      /* 某些浏览器或合成指针事件不支持捕获 */
+    }
+  }
+
+  function activatePartDrag() {
+    const d = partDrag;
+    if (!d) return;
+    d.active = true;
+    clearSelectionsSilent();
+    updateSelectionClasses();
+    updateParts();
+    updateTerminals();
+    updateCoach();
+    d.card.classList.add('is-dragging-source');
+    document.body.classList.add('is-dragging');
+    const comp = COMPONENTS[d.partId];
+    const ghost = document.createElement('div');
+    ghost.className = `drag-ghost${d.pointerType === 'touch' ? ' is-touch' : ''}`;
+    ghost.innerHTML = `<span class="drag-ghost-art">${ART_MAP[d.partId]()}</span><strong>${comp.name}</strong>`;
+    ghost.style.left = `${d.lastX}px`;
+    ghost.style.top = `${d.lastY}px`;
+    document.body.appendChild(ghost);
+    d.ghost = ghost;
+  }
+
+  function updatePartDropHover(x, y) {
+    if (!partDrag || !partDrag.active) return;
+    const el = document.elementFromPoint(x, y);
+    const slotEl = el && el.closest ? el.closest('.slot') : null;
+    let slotKey = null;
+    let status = null;
+    if (slotEl) {
+      slotKey = slotEl.dataset.slot;
+      if (state.slots[slotKey]) status = 'blocked';
+      else if (slotKey === partDrag.partId) status = 'ok';
+      else status = 'bad';
+    }
+    SLOT_KEYS.forEach((key) => dom.slots[key].classList.remove('drag-ok', 'drag-bad', 'drag-blocked'));
+    if (slotEl) {
+      slotEl.classList.add(status === 'ok' ? 'drag-ok' : status === 'bad' ? 'drag-bad' : 'drag-blocked');
+    }
+    if (partDrag.ghost) {
+      partDrag.ghost.classList.toggle('is-ok', status === 'ok');
+      partDrag.ghost.classList.toggle('is-bad', status === 'bad' || status === 'blocked');
+    }
+    partDrag.overSlot = slotKey;
+    partDrag.overStatus = status;
+  }
+
+  function handlePartPointerMove(event) {
+    const d = partDrag;
+    if (!d || event.pointerId !== d.pointerId) return;
+    d.lastX = event.clientX;
+    d.lastY = event.clientY;
+    if (!d.active) {
+      const threshold = d.pointerType === 'touch' ? 9 : 6;
+      if (Math.hypot(event.clientX - d.startX, event.clientY - d.startY) < threshold) return;
+      activatePartDrag();
+    }
+    if (d.ghost) {
+      d.ghost.style.left = `${event.clientX}px`;
+      d.ghost.style.top = `${event.clientY}px`;
+    }
+    updatePartDropHover(event.clientX, event.clientY);
+    updateAutoScroll(event.clientX, event.clientY);
+  }
+
+  function finishPartPointer(event) {
+    const d = partDrag;
+    if (!d || event.pointerId !== d.pointerId) return;
+    const wasActive = d.active;
+    const partId = d.partId;
+    const cancelled = event.type === 'pointercancel';
+    let slotKey = null;
+    if (wasActive && !cancelled) {
+      const el = document.elementFromPoint(event.clientX, event.clientY);
+      const slotEl = el && el.closest ? el.closest('.slot') : null;
+      if (slotEl) slotKey = slotEl.dataset.slot;
+    }
+    cleanupPartDrag();
+
+    if (!wasActive) {
+      if (cancelled) {
+        updateCoach();
+        return;
+      }
+      if (!isPartUsed(partId)) selectPart(partId);
+      return;
+    }
+    ignoreBenchClickUntil = performance.now() + 350;
+    if (cancelled || !slotKey) {
+      updateCoach();
+      return;
+    }
+    if (state.slots[slotKey]) {
+      sound.error();
+      shakeSlot(slotKey);
+      showToast('这个区域已经安装好元件啦，想换的话先把它取下来。', 'info', 2400);
+      updateCoach();
+      return;
+    }
+    if (slotKey === partId) {
+      placePart(partId, slotKey);
+      return;
+    }
+    sound.error();
+    shakeSlot(slotKey);
+    showToast(wrongDropMessage(partId, slotKey), 'warn', 3200);
+    updateCoach();
+  }
+
+  function onPartsClick(event) {
+    // 键盘触发的 click（detail 为 0）走这里；指针点击在 pointerup 中处理
+    if (event.detail !== 0) return;
+    const card = event.target.closest ? event.target.closest('.part-card') : null;
+    if (!card || card.disabled) return;
+    selectPart(card.dataset.part);
+  }
+
+  /* ========================================================================
+     十二、指针拖拽：接线柱 → 接线柱
+     ======================================================================== */
+
+  function getTerminalAt(x, y, excludeId) {
+    const el = document.elementFromPoint(x, y);
+    if (!el || !el.closest) return null;
+    const term = el.closest('.terminal');
+    if (!term) return null;
+    if (excludeId && term.dataset.terminal === excludeId) return null;
+    return term;
+  }
+
+  function cancelTermDrag() {
+    if (!termDrag) return;
+    termDrag = null;
+    state.hoverTerminal = null;
+    clearPreview();
+    stopAutoScroll();
+    updateTerminals();
+    updateCoach();
+  }
+
+  function onBenchPointerDown(event) {
+    if (state.sim.running) return;
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const term = event.target.closest ? event.target.closest('.terminal') : null;
+    if (!term) return;
+    const id = term.dataset.terminal;
+    event.preventDefault();
+    event.stopPropagation();
+    const occupied = getOccupiedSet();
+    if (occupied.has(id)) {
+      showToast('这个接线柱已经接好导线啦。点一下导线可以把它拆掉。', 'info', 2500);
+      return;
+    }
+    termDrag = {
+      id,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      active: false,
+      pointerType: event.pointerType || 'mouse',
+      target: null,
+    };
+    try {
+      term.setPointerCapture(event.pointerId);
+    } catch (err) {
+      /* 忽略捕获失败 */
+    }
+  }
+
+  function activateTermDrag() {
+    const t = termDrag;
+    if (!t) return;
+    t.active = true;
+    state.selectedPart = null;
+    state.selectedTerminal = null;
+    state.hoverTerminal = null;
+    clearPreview();
+    updateSelectionClasses();
+    updateParts();
+    updateTerminals();
+    updateCoach();
+  }
+
+  function updateTermDragAt(x, y, fromAutoScroll = false) {
+    const t = termDrag;
+    if (!t) return;
+    t.lastX = x;
+    t.lastY = y;
+    if (!t.active) {
+      const threshold = t.pointerType === 'touch' ? 8 : 6;
+      if (Math.hypot(x - t.startX, y - t.startY) < threshold) return;
+      activateTermDrag();
+    }
+    const targetEl = getTerminalAt(x, y, t.id);
+    let targetId = null;
+    if (targetEl) {
+      const targetTerm = targetEl.dataset.terminal;
+      if (!getOccupiedSet().has(targetTerm)) targetId = targetTerm;
+    }
+    t.target = targetId;
+    if (state.hoverTerminal !== targetId) {
+      state.hoverTerminal = targetId;
+      updateTerminals();
+    }
+    renderTermPreview(t.id, x, y, targetId);
+    if (!fromAutoScroll) updateAutoScroll(x, y);
+  }
+
+  function handleTermPointerMove(event) {
+    const t = termDrag;
+    if (!t || event.pointerId !== t.pointerId) return;
+    updateTermDragAt(event.clientX, event.clientY, false);
+  }
+
+  function finishTermPointer(event) {
+    const t = termDrag;
+    if (!t || event.pointerId !== t.pointerId) return;
+    const active = t.active;
+    const startId = t.id;
+    const cancelled = event.type === 'pointercancel';
+    let targetId = null;
+    if (active && !cancelled) {
+      const targetEl = getTerminalAt(event.clientX, event.clientY, startId);
+      if (targetEl) targetId = targetEl.dataset.terminal;
+    }
+    termDrag = null;
+    state.hoverTerminal = null;
+    clearPreview();
+    stopAutoScroll();
+    updateTerminals();
+    updateCoach();
+
+    if (cancelled) return;
+
+    if (active) {
+      ignoreBenchClickUntil = performance.now() + 350;
+      if (targetId) {
+        if (getOccupiedSet().has(targetId)) {
+          showToast('这个接线柱已经接好导线啦。点一下导线可以把它拆掉。', 'info', 2300);
+        } else {
+          connectTerminals(startId, targetId);
+        }
+      }
+      return;
+    }
+
+    const occupied = getOccupiedSet();
+    if (occupied.has(startId)) {
+      showToast('这个接线柱已经接好导线啦。点一下导线可以把它拆掉。', 'info', 2300);
+      updateCoach();
+      return;
+    }
+    if (state.selectedTerminal && state.selectedTerminal !== startId) {
+      connectTerminals(state.selectedTerminal, startId);
+    } else if (state.selectedTerminal === startId) {
+      state.selectedTerminal = null;
+      sound.click();
+      updateSelectionClasses();
+      updateTerminals();
+      updateCoach();
+    } else {
+      state.selectedTerminal = startId;
+      state.selectedPart = null;
+      sound.select();
+      updateSelectionClasses();
+      updateParts();
+      updateTerminals();
+      updateCoach();
+    }
+  }
+
+  /* ========================================================================
+     十三、事件绑定与初始化
+     ======================================================================== */
+
+  function handlePointerMove(event) {
+    if (partDrag && event.pointerId === partDrag.pointerId) handlePartPointerMove(event);
+    if (termDrag && event.pointerId === termDrag.pointerId) handleTermPointerMove(event);
+  }
+
+  function handlePointerUp(event) {
+    if (partDrag && event.pointerId === partDrag.pointerId) finishPartPointer(event);
+    if (termDrag && event.pointerId === termDrag.pointerId) finishTermPointer(event);
+  }
+
+  function onBenchClick(event) {
+    if (event.detail !== 0 && performance.now() < ignoreBenchClickUntil) return;
+
+    const removeBtn = event.target.closest ? event.target.closest('[data-remove]') : null;
+    if (removeBtn) {
+      removePart(removeBtn.dataset.remove);
+      return;
+    }
+
+    const switchBtn = event.target.closest ? event.target.closest('[data-action="toggle-switch"]') : null;
+    if (switchBtn) {
+      toggleSwitch();
+      return;
+    }
+
+    const term = event.target.closest ? event.target.closest('.terminal') : null;
+    if (term) {
+      if (event.detail === 0) handleTerminalKeyboard(term.dataset.terminal);
+      return;
+    }
+
+    const placeBtn = event.target.closest ? event.target.closest('.slot-place') : null;
+    if (placeBtn) {
+      handleSlotPlaceTap(placeBtn.dataset.placeSlot);
+      return;
+    }
+
+    if (state.selectedPart || state.selectedTerminal) {
+      clearSelections();
+    }
+  }
+
+  function onWiresClick(event) {
+    if (state.sim.running) return;
+    const group = event.target.closest ? event.target.closest('.wire') : null;
+    if (!group) return;
+    const wireId = Number(group.dataset.wire);
+    if (Number.isFinite(wireId)) removeWire(wireId);
+  }
+
+  function onSliderInput() {
+    if (state.sim.running) return;
+    const value = Number(dom.waterSlider.value);
+    setWaterLevel(value, { fromSim: false });
+    maybeCompleteManual();
+  }
+
+  function toggleSound() {
+    state.soundOn = !state.soundOn;
+    updateSoundButton();
+    if (!state.soundOn) {
+      sound.stopAlarm();
+    } else {
+      sound.unlock();
+      if (state.alarmOn && !modalInfo.open) sound.startAlarm(1800);
+      else sound.click();
+    }
+  }
+
+  function updateSoundButton() {
+    const on = state.soundOn;
+    dom.soundBtn.classList.toggle('is-off', !on);
+    dom.soundBtn.setAttribute('aria-pressed', String(on));
+    dom.soundBtn.setAttribute('aria-label', on ? '实验音效已开启，点击关闭' : '实验音效已关闭，点击开启');
+    setText(dom.soundBtnLabel, on ? '音效' : '静音');
+  }
+
+  function onHelpClick() {
+    if (state.sim.running) {
+      showToast('水位正在上升，等模拟结束再看说明吧。', 'info', 2200);
+      return;
+    }
+    sound.click();
+    openHelpModal();
+  }
+
+  function onResetClick() {
+    if (state.sim.running) {
+      showToast('水位正在上升，等模拟结束再重新开始吧。', 'info', 2200);
+      return;
+    }
+    sound.click();
+    openResetConfirmModal();
+  }
+
+  function onModalClick(event) {
+    const closeTarget = event.target.closest ? event.target.closest('[data-modal-close]') : null;
+    if (closeTarget) {
+      closeModal();
+      return;
+    }
+    const actionEl = event.target.closest ? event.target.closest('[data-modal-action]') : null;
+    if (!actionEl) return;
+    handleModalAction(actionEl.dataset.modalAction);
+  }
+
+  function onKeyDown(event) {
+    if (modalInfo.open) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeModal();
+        return;
+      }
+      if (event.key === 'Tab') trapFocus(event);
+      return;
+    }
+    if (event.key === 'Escape') {
+      if (partDrag) cancelPartDrag();
+      if (termDrag) cancelTermDrag();
+      if (state.selectedPart || state.selectedTerminal) clearSelections();
+    }
+  }
+
+  function onWindowBlur() {
+    if (partDrag) cancelPartDrag();
+    if (termDrag) cancelTermDrag();
+  }
+
+  function unlockAudioOnce() {
+    sound.unlock();
+  }
+
+  function setupObservers() {
+    if ('ResizeObserver' in window) {
+      benchObserver = new ResizeObserver(() => scheduleWiresFit());
+      benchObserver.observe(dom.bench);
+      SLOT_KEYS.forEach((key) => benchObserver.observe(dom.slots[key]));
+    }
+    window.addEventListener('resize', scheduleWiresFit, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => scheduleWiresFit()).catch(() => {});
+    }
+  }
+
+  function bindEvents() {
+    dom.partsGrid.addEventListener('pointerdown', onPartsPointerDown);
+    dom.partsGrid.addEventListener('click', onPartsClick);
+    dom.bench.addEventListener('pointerdown', onBenchPointerDown);
+    dom.bench.addEventListener('click', onBenchClick);
+    dom.wiresLayer.addEventListener('click', onWiresClick);
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
+    window.addEventListener('blur', onWindowBlur);
+    window.addEventListener('keydown', onKeyDown);
+
+    dom.waterSlider.addEventListener('input', onSliderInput);
+    dom.simulateBtn.addEventListener('click', () => {
+      if (state.sim.running || modalInfo.open) return;
+      startSimulation();
+    });
+    dom.resetWaterBtn.addEventListener('click', () => {
+      if (state.sim.running) return;
+      resetWater();
+    });
+    dom.soundBtn.addEventListener('click', toggleSound);
+    dom.helpBtn.addEventListener('click', onHelpClick);
+    dom.resetBtn.addEventListener('click', onResetClick);
+    dom.modal.addEventListener('click', onModalClick);
+
+    document.addEventListener('pointerdown', unlockAudioOnce, { capture: true, passive: true, once: true });
+    document.addEventListener('keydown', unlockAudioOnce, { capture: true, once: true });
+
+    setupObservers();
+  }
+
+  function init() {
+    renderParts();
+    renderAllSlots();
+    renderWires();
+    bindEvents();
+    updateSoundButton();
+    paintWater();
+    syncAlarmVisuals();
+    refreshUI();
+    scheduleWiresFit();
+    syncTankVisual();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+})();
+
+  </script>
+</body>
+</html>

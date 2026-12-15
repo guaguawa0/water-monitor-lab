@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3efe4">
+  <meta name="description" content="小学科学水位监控器模拟拼装实验室：在监控器拼装台上自由拖拽电池盒、开关、蜂鸣器和水位探头，连接导线，通过水位变化检验电路是否拼装成功。">
+  <title>水位监控器 · 电路拼装实验室</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 图标库：全部为内联 SVG，无外部资源依赖 -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2.6 5.7 12.9h5.2L9.3 21.4l8.9-11.1h-5.4L13 2.6Z"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 2.8c3.2 4.3 6.2 7.4 6.2 11a6.2 6.2 0 0 1-12.4 0c0-3.6 3-6.7 6.2-11Z"/><path d="M9.2 14.3a2.9 2.9 0 0 0 2.8 2.8"/></symbol>
+    <symbol id="i-switch" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="5"/><circle cx="16" cy="12" r="3"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 4.2 2c-.9.7-1.7 1.2-1.7 2.4"/><circle cx="12" cy="17.1" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-sound-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+    <symbol id="i-sound-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5H4Z"/><path d="m16 9 5 6M21 9l-5 6"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 5.5v5h5"/><path d="M4.7 10.5A8 8 0 1 1 7.2 17"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6l11-6.8L8 5.2Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 4.8 4.8L19.5 6.8"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.8 2.2 17.8a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.8a2 2 0 0 0-3.4 0Z"/><path d="M12 9v5"/><circle cx="12" cy="17.3" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4"/><path d="M8.8 14.6a5.5 5.5 0 1 1 6.4 0c-.7.6-1 1.2-1 2.4h-4.4c0-1.2-.3-1.8-1-2.4Z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.2 14 9l5.8 2L14 13l-2 5.8L10 13l-5.8-2L10 9l2-5.8Z"/><path d="m18.6 16 .7 2.1 2.1.7-2.1.7-.7 2.1-.7-2.1-2.1-.7 2.1-.7.7-2.1Z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2.8" y="3.8" width="18.4" height="12.8" rx="3"/><path d="M8.2 20.6h7.6M12 16.6v4"/><path d="M7 11.4c1.3-.9 2.6-.9 3.9 0s2.6.9 3.9 0 2.5-.9 3.3-.5"/></symbol>
+  </svg>
+
+  <div id="appShell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" aria-label="水位监控器 · 电路拼装实验室">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" focusable="false">
+              <path d="M20 5.5c5.2 7.2 9.4 11.4 9.4 17.1a9.4 9.4 0 0 1-18.8 0c0-5.7 4.2-9.9 9.4-17.1Z" fill="#f7fcfa"/>
+              <path d="M22 12.5 15.6 21.8h4.7l-2.2 7.6 7.4-10.8h-4.8l2.2-6.1Z" fill="#e85f3b"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>水位监控器</strong>
+            <span>电路拼装实验室</span>
+          </span>
+        </div>
+
+        <div class="top-actions">
+          <span class="grade-tag">小学科学 · 3–6 年级</span>
+          <button class="icon-btn sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="实验音效已开启，点击关闭">
+            <svg class="icon icon-sound-on" aria-hidden="true"><use href="#i-sound-on"/></svg>
+            <svg class="icon icon-sound-off" aria-hidden="true"><use href="#i-sound-off"/></svg>
+            <span class="btn-label" id="soundBtnLabel">音效</span>
+          </button>
+          <button class="icon-btn" id="helpBtn" type="button" aria-label="查看操作说明与科学原理">
+            <svg class="icon" aria-hidden="true"><use href="#i-help"/></svg>
+            <span class="btn-label">玩法说明</span>
+          </button>
+          <button class="icon-btn icon-btn--danger" id="resetBtn" type="button" aria-label="清空拼装并重新开始">
+            <svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>
+            <span class="btn-label">重新开始</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="layout">
+        <!-- 左侧：任务与步骤 -->
+        <aside class="panel guide-panel" aria-label="实验任务与步骤">
+          <div class="panel-heading panel-heading--row">
+            <div>
+              <span class="eyebrow">MISSION</span>
+              <h2>实验任务</h2>
+            </div>
+            <span class="progress-badge" id="progressBadge">0/3 完成</span>
+          </div>
+
+          <div class="mission-card">
+            <span class="mission-deco mission-deco--one" aria-hidden="true"></span>
+            <span class="mission-deco mission-deco--two" aria-hidden="true"></span>
+            <div class="mission-icon" aria-hidden="true">
+              <svg class="icon"><use href="#i-drop"/></svg>
+              <span><svg class="icon"><use href="#i-bolt"/></svg></span>
+            </div>
+            <p>拼装一个水位监控器：当水位<strong>到达警戒线</strong>时，蜂鸣器能自动响起。</p>
+            <div class="mission-meta">
+              <span><i class="meta-dot meta-dot--drop"></i>警戒水位 <b>78%</b></span>
+              <span><i class="meta-dot meta-dot--sun"></i>电池安全供电</span>
+            </div>
+          </div>
+
+          <ol class="steps" aria-label="拼装步骤">
+            <li class="step is-current" data-step="1">
+              <span class="step-num" aria-hidden="true">1</span>
+              <div class="step-copy">
+                <strong>安装元件</strong>
+                <p id="step1Text">把需要的 4 个零件拖到实验台</p>
+              </div>
+              <span class="step-state" id="step1State">0/4</span>
+            </li>
+            <li class="step" data-step="2">
+              <span class="step-num" aria-hidden="true">2</span>
+              <div class="step-copy">
+                <strong>连接导线</strong>
+                <p id="step2Text">安装好 4 个元件后开始接线</p>
+              </div>
+              <span class="step-state" id="step2State">0/4</span>
+            </li>
+            <li class="step" data-step="3">
+              <span class="step-num" aria-hidden="true">3</span>
+              <div class="step-copy">
+                <strong>水位测试</strong>
+                <p id="step3Text">电路接通后，用变化的水位来检验</p>
+              </div>
+              <span class="step-state" id="step3State">待测试</span>
+            </li>
+          </ol>
+
+          <div class="science-note">
+            <div class="science-note-head">
+              <span class="mini-icon" aria-hidden="true"><svg class="icon"><use href="#i-bulb"/></svg></span>
+              <strong>科学小知识</strong>
+            </div>
+            <p>水能导电。当水位漫过两根探针，电流就会通过水，把电路接通。</p>
+            <p class="safety-line">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+              本实验只用电池，千万不要用插座里的电！
+            </p>
+          </div>
+        </aside>
+
+        <!-- 中间：实验台 -->
+        <section class="bench-column" aria-label="实验台">
+          <div class="bench-heading">
+            <div class="bench-title">
+              <span class="eyebrow">WORKBENCH · 模拟拼装</span>
+              <h1><span class="hide-mobile">拼好水位监控器，</span>水位到警戒线时自动报警</h1>
+            </div>
+            <div class="live-status" id="liveStatus" data-state="idle">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="liveStatusText">等待拼装</span>
+            </div>
+          </div>
+
+          <div class="bench" id="bench" role="group" aria-label="水位监控器拼装台：把零件安装到四个区域，再连接接线柱">
+            <div class="device-chassis" aria-hidden="true">
+              <i class="chassis-screw chassis-screw--tl"></i>
+              <i class="chassis-screw chassis-screw--tr"></i>
+              <i class="chassis-screw chassis-screw--bl"></i>
+              <i class="chassis-screw chassis-screw--br"></i>
+            </div>
+
+            <div class="monitor-display" id="monitorDisplay" data-mode="idle" aria-hidden="true">
+              <div class="monitor-screen">
+                <div class="monitor-screen-head">
+                  <span class="monitor-led"></span>
+                  <span class="monitor-name">水位监控器</span>
+                </div>
+                <div class="monitor-readout"><strong id="monitorLevel">0</strong><span>%</span></div>
+                <div class="monitor-meter">
+                  <span class="monitor-meter-fill" id="monitorFill"></span>
+                  <i class="monitor-meter-mark"></i>
+                </div>
+                <div class="monitor-status"><span class="monitor-status-dot"></span><span id="monitorStatus">待组装</span></div>
+              </div>
+            </div>
+
+            <div class="device-brand" aria-hidden="true">
+              <span class="device-brand-icon"><svg class="icon"><use href="#i-monitor"/></svg></span>
+              <span class="device-brand-text">
+                <strong>水位监控器</strong>
+                <small>WL-01 · 拼装实验台</small>
+              </span>
+            </div>
+
+            <div class="device-controls" id="deviceControls" data-power="off" data-signal="off" data-alarm="off" aria-hidden="true">
+              <div class="device-leds">
+                <span class="device-led device-led--power"><i></i><b>电源</b></span>
+                <span class="device-led device-led--signal"><i></i><b>监测</b></span>
+                <span class="device-led device-led--alarm"><i></i><b>报警</b></span>
+              </div>
+              <span class="device-grille"></span>
+              <span class="device-model">MODEL WL-01</span>
+            </div>
+
+            <svg class="wires-layer" id="wiresLayer" aria-hidden="true"></svg>
+            <div class="slot" data-slot="battery"></div>
+            <div class="slot" data-slot="switch"></div>
+            <div class="slot" data-slot="buzzer"></div>
+            <div class="slot" data-slot="tank"></div>
+            <svg class="wire-preview-layer" id="wirePreviewLayer" aria-hidden="true"></svg>
+          </div>
+
+          <div class="control-dock" aria-label="水位调节与模拟">
+            <div class="coach-row">
+              <span class="coach-icon" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></span>
+              <p id="coachText" aria-live="polite">从零件盒里拖一个零件到实验台的虚线区域吧！</p>
+            </div>
+            <div class="control-main">
+              <div class="water-control">
+                <div class="water-meta">
+                  <label class="water-label" for="waterSlider">水位调节</label>
+                  <output class="water-value" for="waterSlider"><strong id="waterValue">0</strong><span>%</span></output>
+                  <span class="water-target"><svg class="icon" aria-hidden="true"><use href="#i-drop"/></svg>警戒线 78%</span>
+                </div>
+                <div class="slider-wrap">
+                  <div class="slider-mark" style="left: 78%" aria-hidden="true"></div>
+                  <input class="range" id="waterSlider" type="range" min="0" max="100" step="1" value="0" aria-label="水位调节" aria-valuetext="水位 0%">
+                </div>
+              </div>
+              <div class="control-actions">
+                <button class="btn btn-primary" id="simulateBtn" type="button">
+                  <svg class="icon btn-icon-play" aria-hidden="true"><use href="#i-play"/></svg>
+                  <svg class="icon btn-icon-loading" aria-hidden="true"><use href="#i-drop"/></svg>
+                  <span id="simulateBtnText">开始水位模拟</span>
+                </button>
+                <button class="btn btn-square" id="resetWaterBtn" type="button" aria-label="水位归零" title="水位归零" disabled>
+                  <svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧：零件盒 -->
+        <aside class="panel parts-panel" aria-label="零件盒">
+          <div class="panel-heading panel-heading--row">
+            <div>
+              <span class="eyebrow">PARTS</span>
+              <h2>零件盒 <span class="count-badge">6 个零件</span></h2>
+            </div>
+            <span class="drag-tip">
+              <span class="tip-desktop">拖拽 / 点选</span>
+              <span class="tip-mobile">左右滑动 · 拖到实验台</span>
+            </span>
+          </div>
+          <p class="parts-lead">把合适的零件拖到实验台；盒子里有<strong>用不上的零件</strong>，想一想再选哦！</p>
+          <div class="parts-grid" id="partsGrid"></div>
+          <div class="parts-foot">
+            <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
+            <span>点击已安装元件右上角的 ×，可以把零件取回零件盒。</span>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="page-foot">
+        <span>水位监控器 · 小学科学电路拼装实验室</span>
+        <span class="foot-divider" aria-hidden="true">·</span>
+        <span>安全实验，从电池开始</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- 轻提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon" id="toastIcon" aria-hidden="true"></span>
+    <span class="toast-text" id="toastText"></span>
+  </div>
+
+  <!-- 彩纸层 -->
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <!-- 通用弹窗 -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-modal-close></div>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+      <button class="modal-close" type="button" data-modal-close aria-label="关闭弹窗">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
